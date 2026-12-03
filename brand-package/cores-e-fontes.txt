@@ -1,0 +1,20 @@
+MARLON MELLO — cores e fontes
+
+Cores
+Sangue     #FF4D1A
+Tangerina  #FF8A3D
+Ferrugem   #C2410C
+Pêssego    #FFC9A3
+Couro      #0E0E0E
+Papel      #EFE9E1
+
+Fontes (Google Fonts)
+Anton           — títulos do site (a escrita do logo é desenhada a partir dela)
+JetBrains Mono  — medidas, legendas, datas
+Inter           — texto corrido (site em inglês)
+
+Regras
+- Uma cor só por logo ou assinatura.
+- Logo mínimo: 120 px de largura. Coroa mínima: 28 px.
+- Respiro ao redor do logo = altura do M.
+- Não esticar, girar ou contornar. Não redigitar o nome com a fonte: usar sempre o arquivo.

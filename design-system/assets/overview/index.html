@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marlon Mello Design System</title>
+<meta name="description" content="Marlon Mello. Model. Orange punk identity: ink, paper and blood orange, Anton cut with blades and a neo-tribal crown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/marlon.css">
+<style>
+/* design-system catalog bridge: "bg" mode (Components view) parks the page on the home background. */
+html.ds-embed:not(.ds-pointer) .cursor{opacity:0}
+html.ds-bg-only .lockup,html.ds-bg-only .home-kicker,html.ds-bg-only .home-meta,html.ds-bg-only .legal,
+html.ds-bg-only .cursor,html.ds-bg-only .veil{visibility:hidden !important}
+html.ds-bg-only{overflow:hidden}
+html.ds-bg-only main > :not(#home){display:none}
+</style>
+<script>
+(function () {
+  if (window.parent === window) return;
+  var root = document.documentElement;
+  root.classList.add('ds-embed');
+  addEventListener('pointermove', function () { root.classList.add('ds-pointer'); }, { once: true, passive: true });
+  function post(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  addEventListener('load', function () {
+    var go = function () { setTimeout(function () { post({ ds: 'ready' }); }, 5200); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go); else go();
+  });
+  addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.source !== window.parent || !d || !d.ds) return;
+    if (d.ds === 'bg') { root.classList.add('ds-bg-only'); scrollTo(0, 0); }
+    else if (d.ds === 'page') root.classList.remove('ds-bg-only');
+  });
+})();
+</script>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="veil" id="veil">
+  <img src="assets/brand/crown-light.svg" alt="">
+  <div class="mono" id="veilLine">model · são paulo</div>
+  <img class="mark-logo" src="assets/brand/wordmark-line-light.svg" alt="Marlon Mello">
+</div>
+<div class="line" aria-hidden="true"><svg id="lineSvg"><path id="linePath" d=""/></svg></div>
+
+<div class="legal"><a href="#credits" data-to="#credits">Credits</a><a href="#credits" data-to="#credits">Privacy</a></div>
+<div class="room-index" id="roomIndex">01 / 04 · home</div>
+
+<main>
+<!-- ========== HOME ========== -->
+<section class="room" id="home" aria-label="Home">
+  <div class="bg"><img src="assets/img/hero.jpg" alt="Marlon on the runway, orange backdrop, leather jacket"></div>
+  <div class="blur" id="homeBlur"><img src="assets/img/hero-blur.jpg" alt=""></div>
+  <div class="tint"></div>
+  <span class="reg-cross"></span>
+  <div class="home-kicker mono">Model · São Paulo</div>
+  <div class="lockup" id="lockup">
+    <span class="lk-crown"><img src="assets/brand/crown-light.svg" alt="Neo-tribal crown"></span>
+    <span class="lk-half lk-marlon"><img src="assets/brand/marlon-light.svg" alt="Marlon"></span>
+    <span class="lk-half lk-mello"><img src="assets/brand/mello-light.svg" alt="Mello"></span>
+    <nav class="home-nav" aria-label="Main"><ul>
+      <li><a href="#highlights" data-to="#highlights">Highlights</a></li>
+      <li><a href="#timeline" data-to="#timeline">Timeline</a></li>
+      <li><a href="#bio" data-to="#bio">Bio</a></li>
+    </ul></nav>
+    <ul class="home-social social">
+      <li><a href="https://instagram.com/marlonmellopirez" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a></li>
+      <li><a href="#contact" data-to="#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>Contact</a></li>
+    </ul>
+  </div>
+  <div class="home-meta"><b>Lorem</b> ipsum · <b>2026</b><br>runway · editorial · campaign</div>
+</section>
+
+<!-- ========== HIGHLIGHTS: one horizontal reel ========== -->
+<section class="room" id="highlights" aria-label="Highlights">
+  <div id="hlPin">
+    <div class="reel" id="reel">
+      <div class="intro">
+        <span class="r-kicker mono">02 · highlights</span>
+        <h1 class="r-title" aria-label="Highlights"><span class="row"><span data-chars="HIGHLIGHTS"></span></span><span class="row thin"><span data-chars="SELECTED"></span></span></h1>
+        <p class="r-sub">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore.</p>
+      </div>
+      <figure class="frame w-a"><img src="assets/img/work-01.jpg" alt="Marlon in a grey suit with red gloves"><span class="num">01</span><figcaption class="cap">Lorem ipsum, dolor sit amet</figcaption></figure>
+      <figure class="frame w-b"><img src="assets/img/work-02.jpg" alt="Close portrait in a blue floral shirt"><span class="num">02</span><figcaption class="cap">Consectetur elit, sed do eiusmod</figcaption></figure>
+      <figure class="frame w-c"><img src="assets/img/work-03.jpg" alt="Runway look with a cropped black jacket"><span class="num">03</span><figcaption class="cap">Tempor incididunt, ut 01 to 09</figcaption></figure>
+      <figure class="frame w-b bw"><img src="assets/img/work-04.jpg" alt="Black and white, hands in the hair"><span class="num">04</span><figcaption class="cap">Labore et dolore, magna aliqua</figcaption></figure>
+      <figure class="frame w-a"><img src="assets/img/work-05.jpg" alt="Black blazer, shorts and loafers"><span class="num">05</span><figcaption class="cap">Ut enim ad minim, veniam quis</figcaption></figure>
+      <figure class="frame w-c"><img src="assets/img/work-06.jpg" alt="Backstage with spiked hair"><span class="num">06</span><figcaption class="cap">Exercitation, ullamco laboris</figcaption></figure>
+      <div class="knock-panel"><img src="assets/img/interlude.jpg" alt=""><div class="knock"><svg class="knock-logo" viewBox="-200 -1060 7028 6120" role="img" aria-label="Marlon Mello"><defs><clipPath id="wmClip"><path transform="translate(0 0)" d="M78.0 1757.6L78.0 -482.4L614.0 -2.4L762.0 1070.6L909.0 -2.4L1450.0 -562.4L1450.0 1897.6L1128.0 1757.6L1128.0 489.6L926.0 1897.6L610.0 1757.6L396.0 489.6L396.0 1757.6L78.0 1757.6ZM1618.0 2042.1L1788.0 -437.9L2385.0 -17.9L2552.0 1742.1L2219.0 1962.1L2194.0 1458.1L1982.0 1458.1L1960.0 1742.1L1618.0 2042.1ZM2007.0 1177.1L2167.0 1177.1L2090.0 282.1L2074.0 282.1L2007.0 1177.1ZM2720.0 1776.6L2720.0 -203.4L3260.0 16.6Q3395.0 16.6 3464.0 78.1Q3533.0 139.6 3556.5 250.1Q3580.0 360.6 3580.0 509.6Q3580.0 653.6 3543.5 739.6Q3507.0 825.6 3406.0 858.6Q3489.0 875.6 3522.5 941.1Q3556.0 1006.6 3556.0 1110.6L3556.0 1776.6L3209.0 2076.6L3209.0 1087.6Q3209.0 1010.6 3177.5 992.1Q3146.0 973.6 3076.0 973.6L3076.0 1776.6L2720.0 1776.6ZM3078.0 668.6L3163.0 668.6Q3236.0 668.6 3236.0 509.6Q3236.0 406.6 3220.0 374.6Q3204.0 342.6 3160.0 342.6L3078.0 342.6L3078.0 668.6ZM3756.0 1913.9L3756.0 13.9L4108.0 -306.1L4108.0 1473.9L4470.0 1473.9L4470.0 1773.9L3756.0 1913.9ZM5050.0 1783.0Q4839.0 1783.0 4727.5 1655.5Q4616.0 1528.0 4616.0 1287.0L4616.0 451.0Q4616.0 225.0 4726.5 108.0Q4837.0 -9.0 5050.0 -9.0Q5263.0 -9.0 5373.5 108.0Q5484.0 225.0 5484.0 451.0L5484.0 1287.0Q5484.0 1528.0 5372.5 1655.5Q5261.0 1783.0 5050.0 1783.0ZM5053.0 1459.0Q5133.0 1459.0 5133.0 1304.0L5133.0 445.0Q5133.0 315.0 5055.0 315.0Q4967.0 315.0 4967.0 448.0L4967.0 1306.0Q4967.0 1388.0 4987.0 1423.5Q5007.0 1459.0 5053.0 1459.0ZM5686.0 1760.0L5686.0 -0.0L6048.0 -420.0L6210.0 843.0L6210.0 -0.0L6550.0 -220.0L6550.0 1900.0L6206.0 1760.0L6030.0 880.0L6030.0 2060.0L5686.0 1760.0Z"/><path transform="translate(330 2880)" d="M78.0 1781.2L78.0 -458.8L614.0 21.2L762.0 1094.2L909.0 21.2L1450.0 -538.8L1450.0 1781.2L1128.0 1921.2L1128.0 513.2L926.0 1781.2L610.0 2001.2L396.0 513.2L396.0 2001.2L78.0 1781.2ZM1666.0 1780.1L1666.0 -199.9L2370.0 20.1L2370.0 360.1L2024.0 360.1L2024.0 703.1L2356.0 703.1L2356.0 1034.1L2024.0 1034.1L2024.0 1437.1L2393.0 1437.1L2393.0 1780.1L1666.0 1780.1ZM2569.0 1899.9L2569.0 -0.1L2921.0 -220.1L2921.0 1459.9L3283.0 1459.9L3283.0 1759.9L2569.0 1899.9ZM3443.0 1774.2L3443.0 14.2L3795.0 -405.8L3795.0 1474.2L4157.0 1474.2L4157.0 1774.2L3443.0 1774.2ZM4737.0 1782.0Q4526.0 1782.0 4414.5 1654.5Q4303.0 1527.0 4303.0 1286.0L4303.0 450.0Q4303.0 224.0 4413.5 107.0Q4524.0 -10.0 4737.0 -10.0Q4950.0 -10.0 5060.5 107.0Q5171.0 224.0 5171.0 450.0L5171.0 1286.0Q5171.0 1527.0 5059.5 1654.5Q4948.0 1782.0 4737.0 1782.0ZM4740.0 1458.0Q4820.0 1458.0 4820.0 1303.0L4820.0 444.0Q4820.0 314.0 4742.0 314.0Q4654.0 314.0 4654.0 447.0L4654.0 1305.0Q4654.0 1387.0 4674.0 1422.5Q4694.0 1458.0 4740.0 1458.0Z"/></clipPath></defs><image href="assets/img/interlude.jpg" x="-200.0" y="-1672" width="7028.0" height="7344" preserveAspectRatio="xMidYMid slice" clip-path="url(#wmClip)"/></svg></div></div>
+    </div>
+    <div class="ribbons" aria-hidden="true"><div class="ribbon r1" id="ribbon1"></div></div>
+  </div>
+</section>
+
+<!-- ========== TIMELINE: detent rail beside hover rows ========== -->
+<section class="room" id="timeline" aria-label="Timeline">
+  <div>
+    <div class="tl" id="tlContent">
+      <div class="tl-left">
+        <span class="r-kicker mono">03 · timeline</span>
+        <h1 class="r-title" aria-label="Timeline"><span class="row"><span data-chars="TIMELINE"></span></span></h1>
+        <div class="year-mask"><span id="yearWord">2026</span></div>
+        <div class="axis-hud" id="tlHud">
+          <div class="axis-rail" id="tlRail"><span class="rail-tick" id="tlTick"></span></div>
+          <div class="axis-read"><span class="n" id="tlNum">01 / 06</span><span class="k" id="tlName">runway</span></div>
+        </div>
+      </div>
+      <div class="tl-right" id="tlRows">
+        <p class="sample" style="margin-bottom:22px">sample content · years and entries to be filled with Marlon</p>
+        <div class="ev" data-year="2026" data-kind="runway"><span class="idx">01</span><div><h3>Lorem ipsum dolor</h3><p>Sit amet · consectetur adipiscing</p></div><span class="demo" data-anim="case">Runway</span></div>
+        <div class="ev" data-year="2025" data-kind="editorial"><span class="idx">02</span><div><h3>Consectetur elit</h3><p>Sed do eiusmod · tempor incididunt</p></div><span class="demo" data-anim="blade">Editorial</span></div>
+        <div class="ev" data-year="2025" data-kind="campaign"><span class="idx">03</span><div><h3>Sed eiusmod tempor</h3><p>Ut labore · et dolore magna</p></div><span class="demo" data-anim="arrows">Campaign →</span></div>
+        <div class="ev" data-year="2024" data-kind="runway"><span class="idx">04</span><div><h3>Incididunt ut labore</h3><p>Aliqua · ut enim ad minim</p></div><span class="demo" data-anim="case">Runway</span></div>
+        <div class="ev" data-year="2023" data-kind="backstage"><span class="idx">05</span><div><h3>Magna aliqua enim</h3><p>Veniam · quis nostrud</p></div><span class="demo" data-anim="blade">Backstage</span></div>
+        <div class="ev" data-year="2022" data-kind="first cast"><span class="idx">06</span><div><h3>Quis nostrud exercit</h3><p>Ullamco · laboris nisi</p></div><span class="demo" data-anim="arrows">First cast →</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PORTAL: through the O, into Bio (Grotesk, scroll-driven) ========== -->
+<section id="portal" aria-hidden="true">
+  <div class="stage" id="portalStage">
+    <div class="portal-eyebrow mono">04 · bio · lorem ipsum dolor</div>
+    <div class="o-wrap" id="oWrap"><span class="o-glyph">O</span></div>
+    <p class="portal-line" id="portalLine">bio · lorem ipsum dolor</p>
+    <div class="shards">
+      <span class="shard s-deep" style="left:12%;top:70%">M</span>
+      <span class="shard s-mid" style="left:64%;top:85%"><img src="assets/brand/crown-light.svg" alt=""></span>
+      <span class="shard s-near" style="left:30%;top:110%">M</span>
+      <span class="shard s-deep" style="left:80%;top:120%"><img src="assets/brand/crown-light.svg" alt=""></span>
+      <span class="shard s-mid" style="left:8%;top:135%">&amp;</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========== BIO ========== -->
+<section class="room" id="bio" aria-label="Bio">
+  <div><div id="bioContent">
+    <div class="bio-a">
+      <div class="bio-photo"><img id="bioImg" src="assets/img/interlude.jpg" alt="Close portrait, bare shoulders"></div>
+      <div class="bio-text">
+        <span class="r-kicker mono">04 · bio</span>
+        <h1 class="r-title r-logo" aria-label="Marlon Mello" style="margin-bottom:6vh"><span class="row"><span><img src="assets/brand/wordmark-light.svg" alt=""></span></span></h1>
+        <span class="mono">/ lorem ipsum</span>
+        <p id="bioText">Lorem ipsum dolor sit amet consectetur adipiscing elit. Sed do eiusmod,
+        tempor incididunt ut labore. Et dolore magna aliqua, ut enim ad minim veniam quis nostrud.
+        Exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat: duis aute irure dolor,
+        in reprehenderit in voluptate, velit esse cillum dolore eu fugiat. Nulla pariatur excepteur.</p>
+      </div>
+    </div>
+    <div class="measures" id="measures">
+      <div class="stage">
+        <span class="axis-rule" style="top:24%"><small>top</small></span>
+        <span class="axis-rule" style="bottom:24%"><small>base</small></span>
+        <div class="zero-mask"><span id="measWord">1.93</span></div>
+        <div class="axis-hud" id="measHud">
+          <div class="axis-rail" id="measRail"><span class="rail-tick" id="measTick"></span></div>
+          <div class="axis-read"><span class="n" id="measNum">01 / 07</span><span class="k" id="measName">height</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="contact" id="contact">
+      <div class="head"><h2>Measures · contact</h2><span class="mono">from the composite · height to be confirmed</span></div>
+      <div class="led">
+        <div class="led-row"><span class="k">Height</span><span class="v">1.93</span></div>
+        <div class="led-row"><span class="k">Chest</span><span class="v">92</span></div>
+        <div class="led-row"><span class="k">Waist</span><span class="v">70</span></div>
+        <div class="led-row"><span class="k">Hips</span><span class="v">92</span></div>
+        <div class="led-row"><span class="k">Shoes</span><span class="v">43 BR</span></div>
+        <div class="led-row"><span class="k">Hair</span><span class="v">Blond</span></div>
+        <div class="led-row"><span class="k">Eyes</span><span class="v">Brown</span></div>
+        <div class="led-row"><span class="k">Based</span><span class="v">São Paulo</span></div>
+      </div>
+      <a class="lic-row" href="https://instagram.com/marlonmellopirez" target="_blank" rel="noopener"><div><h3>Instagram</h3><p>@marlonmellopirez</p></div><span class="go">Open <i>→</i></span></a>
+      <div class="lic-row"><div><h3>Email</h3><p>marlonpiresdemelo@gmail.com</p></div><span class="go">Write <i>→</i></span></div>
+      <div class="lic-row"><div><h3>Lorem ipsum</h3><p>Agency · dolor sit amet</p></div><span class="go">Lorem <i>→</i></span></div>
+    </div>
+    <div class="endmark" id="credits">
+      <span class="foot-crown" aria-hidden="true"><img src="assets/brand/crown-outline.svg" alt=""></span>
+      <span class="foot-cross"></span>
+      <div class="mono" style="margin-bottom:3vh;opacity:.85;position:relative">Model · São Paulo</div>
+      <img class="foot-logo" id="footLogo" src="assets/brand/wordmark-line-light.svg" alt="Marlon Mello">
+      <img class="foot-sig" src="assets/brand/signature-light.svg" alt="Marlon's signature">
+      <p class="mono" style="margin-top:6vh;opacity:.6;position:relative;line-height:2">Credits · photography from Marlon's archive, credits to be confirmed<br>Privacy · no cookies, no tracking · design by Wa Labs 和</p>
+    </div>
+  </div></div>
+</section>
+
+</main>
+
+<script src="assets/lib/gsap.min.js"></script>
+<script src="assets/lib/ScrollTrigger.min.js"></script>
+<script src="assets/lib/lenis.min.js"></script>
+<script src="assets/page.js"></script>
+</body></html>

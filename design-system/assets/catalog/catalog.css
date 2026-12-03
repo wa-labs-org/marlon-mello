@@ -1,0 +1,108 @@
+/* Catalog shell for the Marlon Mello design system: layout only.
+   Every specimen inside uses the Overview's own classes from assets/overview/assets/marlon.css. */
+html,body{height:100%;overflow:hidden;background:var(--ink)}
+body::after{display:none}
+#ds-nav{opacity:1;visibility:visible;z-index:60}
+#ds-nav .links a[aria-disabled="true"]{opacity:.35;pointer-events:none}
+#ds-nav .links a.on::after{width:100%}
+#overview-frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--ink);z-index:0}
+
+/* Components: the home background keeps running in the frame behind, under an ink scrim */
+#view-components{position:fixed;inset:0;z-index:10;display:none;overflow-y:auto;overflow-x:hidden;
+background:linear-gradient(90deg,rgba(14,14,14,.94) 0,rgba(14,14,14,.86) 40%,rgba(14,14,14,.8) 100%);color:var(--paper)}
+body.components #view-components{display:grid;grid-template-columns:230px minmax(0,1fr)}
+#ds-side{position:sticky;top:0;height:100vh;padding:96px 0 40px var(--pad);display:flex;flex-direction:column;gap:12px;
+border-right:1px solid var(--hair-paper)}
+#ds-side .ds-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(239,233,225,.4);margin-bottom:10px}
+#ds-side a{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(239,233,225,.7);display:flex;gap:12px;transition:color .2s}
+#ds-side a b{font-weight:400;color:var(--blood);min-width:18px}
+#ds-side a:hover,#ds-side a.on{color:var(--paper)}
+#ds-main{padding:96px var(--pad) 18vh 3vw;min-width:0}
+.ds-group{padding:6vh 0 8vh;border-bottom:1px solid var(--hair-paper)}
+.ds-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:5vh}
+.ds-head h2{font-family:var(--anton);font-weight:400;text-transform:uppercase;font-size:clamp(26px,3.4vw,44px);letter-spacing:.01em}
+.ds-sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(239,233,225,.5);margin:4vh 0 2vh}
+code{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:rgba(239,233,225,.45);display:block;margin-top:8px;overflow-wrap:anywhere}
+
+/* typography rows: role | live sample | declared size */
+.ds-type{display:grid;grid-template-columns:200px minmax(0,1fr) 190px;gap:3vw;align-items:center;padding:26px 0;border-top:1px solid var(--hair-paper)}
+.ds-type .role{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper)}
+.ds-type .face{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:rgba(239,233,225,.5);margin-top:6px;line-height:1.6}
+.ds-type .sample{min-width:0;overflow:hidden}
+.ds-type .sizes{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--paper);text-align:right;line-height:1.6}
+.ds-type .sizes i{display:block;font-style:normal;color:rgba(239,233,225,.4);font-size:10px}
+.ds-scale{transform-origin:left center}
+.ds-paper{background:var(--paper);color:var(--ink);padding:18px 20px}
+
+/* colours */
+.ds-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.ds-color .sw{height:96px;border:1px solid var(--hair-paper);position:relative;display:flex;align-items:flex-end;padding:10px}
+.ds-color .sw span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.ds-color .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:10px}
+.ds-color .val{font-family:var(--mono);font-size:10px;color:rgba(239,233,225,.6);margin-top:4px;line-height:1.6}
+
+/* backgrounds */
+.ds-bgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ds-bg{position:relative;height:340px;overflow:hidden;border:1px solid var(--hair-paper)}
+.ds-bg-cap{margin-top:10px}
+.ds-bg-cap b{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:400}
+.ds-bg .line{position:absolute}
+#ds-home-bg.room{height:340px}
+#ds-home-bg .bg,#ds-home-bg .blur{position:absolute;inset:0;overflow:hidden}
+#ds-home-bg .bg img,#ds-home-bg .blur img{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%);
+-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
+#ds-home-bg .tint{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,14,14,.72) 0,rgba(14,14,14,.18) 46%,rgba(14,14,14,0) 62%),linear-gradient(180deg,rgba(14,14,14,.35) 0,rgba(14,14,14,0) 30%,rgba(14,14,14,0) 70%,rgba(14,14,14,.6) 100%)}
+.ds-grain{position:absolute;inset:0;opacity:.12;pointer-events:none;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+animation:grain 7s steps(10) infinite}
+
+/* generic specimen rows */
+.ds-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:3vw;align-items:center;padding:26px 0;border-top:1px solid var(--hair-paper)}
+.ds-row .role{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.ds-row .note{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:rgba(239,233,225,.5);margin-top:6px;line-height:1.6}
+.ds-live{position:relative;min-width:0}
+.ds-replay{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;border:1px solid rgba(239,233,225,.4);
+padding:8px 14px;margin-top:12px;transition:background .25s var(--ease),color .25s var(--ease)}
+.ds-replay:hover{background:var(--blood);border-color:var(--blood);color:var(--ink)}
+
+/* marks grid */
+.ds-marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:34px 18px}
+.ds-mark{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ds-mark .m{height:110px;display:flex;align-items:center;max-width:100%;overflow:hidden}
+.ds-mark .m img{height:90px;width:auto;max-width:100%;object-fit:contain}
+.ds-mark code{margin:0}
+@media(max-width:1100px){.ds-marks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* specimen resets: Overview pieces at their landed state, out of their scroll scenes */
+.ds-static .r-title .row > span{transform:none}
+.ds-static .lk-marlon img,.ds-static .lk-mello img{transform:none}
+.ds-static .lk-crown,.ds-static .home-nav li,.ds-static .home-social li{opacity:1;transform:none}
+.ds-static .axis-hud{opacity:1;margin:0}
+.ds-static .r-sub{opacity:1;transform:none}
+.ds-static .frame{height:300px}
+.ds-static .lockup{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:0;transform:scale(.78);transform-origin:left top;height:340px}
+.ds-static .ev,.ds-static .lic-row{cursor:pointer}
+.ds-static .ribbons{position:relative;bottom:auto}
+.ds-static .knock-panel{width:100%;height:420px;margin:0}
+
+@media(max-width:900px){
+body.components #view-components{grid-template-columns:1fr}
+#ds-side{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;padding:84px var(--pad) 10px;border-right:0}
+#ds-side .ds-lbl{width:100%}
+.ds-type,.ds-row{grid-template-columns:1fr}
+.ds-type .sizes{text-align:left}
+.ds-bgs{grid-template-columns:1fr}
+}
+
+/* catalog bar: the Overview's lockup links folded into one line (mono 11px .18em, underline drawn on hover) */
+#ds-nav{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+padding:18px var(--pad);mix-blend-mode:difference;color:#fff}
+#ds-nav .mini{display:flex;align-items:center;gap:10px}
+#ds-nav .mini img:first-child{width:26px;height:auto}
+#ds-nav ul{display:flex;gap:30px}
+#ds-nav ul a{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;position:relative}
+#ds-nav ul a::after{content:"";position:absolute;left:0;bottom:-5px;height:1px;width:0;background:currentColor;transition:width .35s var(--ease)}
+#ds-nav ul a:hover::after,#ds-nav ul a.on::after{width:100%}
+.ds-bg .knock-logo{width:62%;margin:0}
+
+.ds-type .sample .r-title .ch{font-size:clamp(36px,6.4vw,110px)}

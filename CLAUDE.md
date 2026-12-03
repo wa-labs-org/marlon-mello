@@ -1,0 +1,109 @@
+# CLAUDE.md — site do Marlon Mello
+
+Vale para todas as sessões. Leia inteiro antes de mexer em qualquer coisa.
+
+## Projeto
+
+- Vite + React + TypeScript, estilos em CSS Modules (`*.module.css`). Deploy previsto na Vercel (build `npm run build`, saída `dist/`).
+- Comandos: `npm run dev` · `npm run build` (tsc + vite) · `npm run preview` · `npm run lint` (oxlint, veio com o template do Vite).
+- Dependências permitidas: `gsap` (com ScrollTrigger), `lenis` e as fontes `@fontsource/anton`, `@fontsource/inter` (400/500/700), `@fontsource/jetbrains-mono` (400/500), `@fontsource-variable/roboto-flex` (`standard.css` = eixos wght, wdth, slnt, opsz; família `'Roboto Flex Variable'`). **Pergunte antes de instalar qualquer outra coisa.**
+- Fontes importadas em `src/main.tsx`. Nada de Google Fonts ou CDN.
+- Roboto Flex é pesada (~250 kB só o subset latin): carregue só onde o Text Pressure aparece, se o Lighthouse reclamar.
+
+### Pastas
+
+| Caminho | O que é |
+|---|---|
+| `design-system/` | Referência viva (não é o site). `assets/overview/index.html` + `assets/marlon.css` + `assets/page.js`; catálogo em `design-system.html`. |
+| `brand-package/` | Pacote de marca original (logos, coroa, escrita, assinatura em SVG/PNG, `cores-e-fontes.txt`). |
+| `public/brand/` | SVGs usados pelo site (coroa, wordmarks, metades, assinatura). |
+| `public/img/` | Fotos (`hero`, `hero-blur`, `work-01…06`, `interlude`, `bed` = suéter). |
+| `src/styles/tokens.css` | Tokens + reset mínimo. Use sempre as variáveis, nunca valores soltos. |
+| `src/content/site.ts` | Todo o conteúdo, tipado. Texto nenhum fica hardcoded em componente. |
+| `*.zip` | Arquivos originais, ignorados no git. |
+
+## Quem é e pra que serve o site
+
+- Marlon Mello (Marlon Pires de Melo), modelo, São Paulo, 1,93 m. Fez passarela e editorial e quer mais desfiles, campanhas e fashion.
+- Não está com agência e **NÃO quer nenhuma agência no site**. O contato é direto com ele.
+- Site **só em inglês**. É uma vitrine pra fora do Brasil: talvez Coreia em janeiro, e a temporada no Brasil começa em fevereiro. **Precisa estar no ar antes de janeiro.**
+- Público: bookers, diretores de casting, agências estrangeiras e marcas, quase sempre no celular. Em segundos a pessoa precisa entender quem ele é, ver fotos e medidas e saber como falar com ele.
+- Objetivo dele: "mais trabalhos e facilidade". O site substitui o Instagram, o PDF, a pasta no Drive e as fotos soltas no WhatsApp que ele manda hoje.
+- Domínio desejado: marlonmello.com (não verificado).
+
+## Essência (do briefing, não pode se perder)
+
+- Três palavras: **restless, ambitious, warrior**.
+- "Minha estética sempre foi algo exótico e diferente, como o punk… é o que me vende." Ele quer algo "estranhamente foda", com beleza exótica.
+- Laranja em vários tons, sobre preto de couro e papel. Atitude punk, cara de fanzine.
+- Admira os modelos Dame ("bem exótico"), Chico e Marlon Teixeira.
+- Fora da moda: basquete e jogos no PC. Só como detalhe na Bio.
+- **Evitar:** bege, minimalismo frio, cara de "modelo de catálogo", template genérico, qualquer menção à agência.
+- As fotos clássicas (terno, luvas vinho, suéter) entram como contraponto: ele vai do punk à alfaiataria.
+
+## Design system (fonte da verdade)
+
+- Referência viva: `design-system/assets/overview/index.html` + `assets/marlon.css` + `assets/page.js`. Catálogo: `design-system/design-system.html`.
+- Toda seção deve reproduzir a mesma estrutura, os mesmos tempos de animação e os mesmos tamanhos. **Na dúvida, abra a referência e copie os valores.**
+- Estrutura (inspirada em giselebundchen.com): UMA página só, sem navegação entre telas. Um palco preto que rola em sequência: **Home → Highlights → Timeline → Portal → Bio**.
+- Movimento e escala tipográfica do Grotesk Zero. Easing da marca: `cubic-bezier(.16,1,.3,1)`. Smooth scroll com Lenis; scroll scenes com GSAP + ScrollTrigger.
+- Tamanhos (iguais ao marlon.css; tokens em `tokens.css`):
+
+| Uso | Valor | Token |
+|---|---|---|
+| títulos | `clamp(44px, 9.4vw, 146px)` | `--fs-title` |
+| medida gigante | `clamp(120px, 24vw, 360px)` | `--fs-measure` |
+| ano | `clamp(96px, 15vw, 240px)` | `--fs-year` |
+| h3 | `clamp(24px, 3.4vw, 46px)` | `--fs-h3` |
+| faixa | `clamp(28px, 4.4vw, 58px)` | `--fs-ribbon` |
+| texto que acende | `clamp(22px, min(4.2vw, 6.8vh), 58px)` | `--fs-breath` |
+| corpo | 15px | `--fs-body` |
+| mono | 13 / 12 / 11 / 10px | `--fs-mono-13` … `--fs-mono-10` |
+
+## Tokens
+
+- `--paper #EFE9E1` · `--ink #0E0E0E` · `--blood #FF4D1A`
+- `--hair-ink rgba(14,14,14,.16)` · `--hair-paper rgba(239,233,225,.18)`
+- Apoio (pouco uso): Tangerina `--tang #FF8A3D` · Ferrugem `--rust #C2410C` · Pêssego `--peach #FFC9A3`
+- Fontes: Anton (títulos, `--anton`) · Roboto Flex (só o Text Pressure, `--flex`) · Inter (texto, `--inter`) · JetBrains Mono (legendas, medidas, navegação, `--mono`)
+- `--ease: cubic-bezier(.16,1,.3,1)` · `--pad: 3.2vw` (22px abaixo de 1024px)
+
+## Regras de marca (inegociáveis)
+
+- O nome "Marlon Mello" **NUNCA é digitado em fonte**. Use sempre o SVG: escrita desmanchada com o M de lâmina, empilhada (`wordmark-light.svg`) ou em linha (`wordmark-line-light.svg`). Na Home, as metades `marlon-light.svg` e `mello-light.svg`. Em legendas pequenas, use "Model · São Paulo" sem o nome. (O `<title>` e as meta tags do HTML podem ter o nome em texto; são para SEO, não aparecem como tipografia.)
+- Ícone principal: coroa neo-tribal (`crown-light/ink/blood/outline.svg`).
+- Uma cor por logo ou assinatura (papel, preto ou laranja). Nunca duas cores no mesmo logo.
+- A assinatura dele (`signature-light.svg`) só aparece no fechamento da página.
+- Não esticar, girar, contornar nem recolorir em gradiente.
+- Do pacote de marca: logo mínimo 120px de largura; coroa mínima 28px; respiro ao redor do logo = altura do M.
+
+## Conteúdo (não inventar fatos)
+
+- Tudo editável em `src/content/site.ts`.
+- Medidas: Height 1.93 m · Chest 92 · Waist 70 · Hips 92 · Shoes 43 BR · Hair Blond · Eyes Brown.
+- Base: São Paulo, Brazil · available worldwide. Idiomas: Portuguese, some English.
+- Contato: e-mail marlonpiresdemelo@gmail.com · Instagram @marlonmellopirez · WhatsApp: **TODO (pergunte o número)**.
+- Trabalhos de 2026 (passarela):
+  - São Paulo Fashion Week: FORCA, À La Garçonne
+  - Casa de Criadores 58: Dayony Moura (**TODO: confirmar a grafia**), Leandro Castro
+- Editoriais: TODO, com campo de crédito.
+- Cada foto tem `src`, `alt` (inglês, descritivo), `credit` e `kind` (`runway | editorial | polaroid | backstage`).
+  - Crédito conhecido: Casa de Criadores · Dayony Moura, foto de Marcelo Soubhia / @agfotosite (ainda não se sabe qual arquivo). O resto é TODO.
+- Composite: link `/composite.pdf`. O botão some se o arquivo não existir.
+- Nada de prêmios, números, clientes ou marcas inventados. **Todo texto escrito pela IA leva o marcador `// REVIEW`.**
+
+## Armadilhas já vistas no protótipo
+
+- CSS com `transform` + GSAP `xPercent`/`yPercent`: passe sempre `x: 0` / `y: 0` junto, senão o elemento fica fora da tela. No protótipo, o logo da Home e o ano da Timeline sumiram por isso.
+- Crie os ScrollTriggers depois do pin do Highlights, ou use `refreshPriority`, senão as posições saem erradas.
+- Logo com foto dentro: use SVG inline com `<clipPath>`, com `transform` em cada `<path>` (nunca `<g>` dentro do clipPath), e `<image>`. Não use `mask-image` no CSS.
+- Os SVGs da coroa e do logo não têm width/height: **sempre dê largura ou altura explícita**.
+- React: animações em `useLayoutEffect` + `gsap.context()`, com `revert` no unmount (o StrictMode monta duas vezes em dev).
+
+## Padrões de qualidade
+
+- Celular primeiro: teste em 375px. A linha diagonal some abaixo de 1024px.
+- `prefers-reduced-motion`: tudo no estado final, sem cortina, sem pin, sem animação de scroll.
+- Lighthouse mobile ≥ 90 em performance e acessibilidade. Sem layout shift.
+- Sem cookies e sem analytics.
+- Um commit por sessão. No fim de cada sessão, liste o que ficou pronto e os TODO/REVIEW novos.
