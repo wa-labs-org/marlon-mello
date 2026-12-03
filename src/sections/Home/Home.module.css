@@ -1,0 +1,152 @@
+/* 01 · Home — values from design-system/assets/overview/assets/marlon.css ("HOME") */
+.home {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+/* photo + blurred copy, same horizontal mask */
+.bg, .blur { position: absolute; inset: 0; overflow: hidden; }
+.bg img, .blur img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+}
+.bg img { transform: translateX(-50%); }
+.blur img { transform: translateX(-50%) scale(1.04); }
+
+.tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(14, 14, 14, .72) 0, rgba(14, 14, 14, .18) 46%, rgba(14, 14, 14, 0) 62%),
+    linear-gradient(180deg, rgba(14, 14, 14, .35) 0, rgba(14, 14, 14, 0) 30%, rgba(14, 14, 14, 0) 70%, rgba(14, 14, 14, .6) 100%);
+}
+
+/* lockup: the outer box moves on scroll (GSAP), the inner box holds the responsive scale,
+   so GSAP never bakes a stale scale into the inline transform */
+/* vertical rhythm: crown → MARLON → MELLO → nav → social.
+   The reference stacked them overlapping (crown into MARLON by 12px, MELLO into MARLON by 50px);
+   gaps follow the approved logo, where MELLO starts just below MARLON's lowest point. */
+.lockup {
+  --crown-h: 84px;      /* 118px wide × 740/1040 */
+  --gap-crown: 18px;    /* crown → MARLON */
+  --marlon-h: 150px;
+  --gap-name: 10px;     /* MARLON → MELLO, as in wordmark-light.svg */
+  --mello-h: 160px;
+  --marlon-top: calc(var(--crown-h) + var(--gap-crown));
+  --mello-top: calc(var(--marlon-top) + var(--marlon-h) + var(--gap-name));
+  --nav-top: calc(var(--mello-top) + var(--mello-h) + 20px);
+  position: absolute;
+  z-index: 7;
+  width: 520px;
+  height: calc(var(--nav-top) + 78px);
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: -24vw;
+  margin: auto;
+}
+.lockupInner { position: relative; width: 100%; height: 100%; }
+
+.crown { position: absolute; left: 14px; top: 0; width: 118px; opacity: 0; }
+.crown img { width: 100%; height: auto; }
+
+.name { font-size: inherit; margin: 0; }
+.half { position: absolute; overflow: hidden; display: block; }
+.half img { height: 100%; width: auto; display: block; max-width: none; }
+.marlon { left: 0; top: var(--marlon-top); width: 400px; height: var(--marlon-h); clip-path: polygon(0 0, 100% 0, calc(100% - 44px) 100%, 0 100%); }
+.mello { left: 106px; top: var(--mello-top); width: 360px; height: var(--mello-h); clip-path: polygon(44px 0, 100% 0, 100% 100%, 0 100%); }
+.mello img { margin-left: auto; }
+.marlon img { transform: translateX(112%); }
+.mello img { transform: translateX(-112%); }
+
+.nav { position: absolute; left: 150px; top: var(--nav-top); white-space: nowrap; }
+.nav ul { display: flex; gap: 24px; }
+.nav li { opacity: 0; }
+.nav a {
+  font-family: var(--mono);
+  font-size: var(--fs-mono-13);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  display: block;
+  transition: opacity .2s;
+}
+.nav a:hover { opacity: .5; }
+
+.social { position: absolute; left: 150px; top: calc(var(--nav-top) + 44px); display: flex; gap: 18px; }
+.social li { opacity: 0; transform: translateY(20px); }
+.social a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-10);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .75);
+  transition: color .25s;
+}
+.social a:hover, .social a:focus-visible { color: var(--blood); }
+.social svg { width: 16px; height: 16px; flex: none; }
+
+.kicker {
+  position: absolute;
+  left: var(--pad);
+  top: 96px;
+  z-index: 7;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .7);
+}
+
+.cross { position: absolute; right: var(--pad); top: 96px; width: 26px; height: 26px; opacity: 0; z-index: 7; }
+.cross::before, .cross::after { content: ""; position: absolute; background: var(--blood); }
+.cross::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.cross::after { top: 50%; left: 0; right: 0; height: 1px; }
+
+.meta {
+  position: absolute;
+  right: var(--pad);
+  bottom: 18px;
+  z-index: 7;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .14em;
+  line-height: 2.1;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .62);
+}
+.metaLine { display: block; }
+.meta b { color: var(--paper); font-weight: 500; }
+
+@media (max-width: 1024px) {
+  .lockup { left: 0; }
+  .lockupInner { transform: scale(.8); }
+}
+@media (max-width: 760px) {
+  .lockup { left: -4vw; }
+  .lockupInner { transform: scale(.62); }
+  .meta { display: none; }
+  .tint { background: linear-gradient(180deg, rgba(14, 14, 14, .5) 0, rgba(14, 14, 14, .25) 40%, rgba(14, 14, 14, .7) 100%); }
+}
+
+/* reduced motion: final state, no intro */
+@media (prefers-reduced-motion: reduce) {
+  .blur { opacity: 0; }
+  .crown, .nav li { opacity: 1; }
+  .cross { opacity: .9; }
+  .marlon img, .mello img { transform: none; }
+  .social li { opacity: 1; transform: none; }
+}

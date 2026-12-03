@@ -1,0 +1,118 @@
+import { useLayoutEffect, useRef } from 'react'
+import { gsap, prefersReducedMotion } from '../../lib/motion'
+import { useStage } from '../../hooks/useStage'
+import { site } from '../../content/site'
+import styles from './Home.module.css'
+
+/** 01 · Home — reference: overview/index.html #home, marlon.css "HOME", page.js homeIn(). */
+export function Home() {
+  const root = useRef<HTMLElement>(null)
+  const { line, registerIntro, setHomeReady } = useStage()
+  const { hero, heroBlur, nav, meta } = site.home
+
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el || prefersReducedMotion()) return // CSS already holds the final state
+    const q = gsap.utils.selector(el)
+    const ctx = gsap.context(() => {
+      // lockup sinks as Highlights arrives (y: 0 alongside yPercent — see CLAUDE.md pitfalls)
+      gsap.to(q(`.${styles.lockup}`), {
+        y: 0,
+        yPercent: -18,
+        opacity: 0.2,
+        ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
+      })
+    }, el)
+
+    // played by the Veil as it lifts
+    registerIntro(() =>
+      ctx.add(() => {
+        const tl = gsap.timeline()
+        tl.to(q(`.${styles.blur}`), { autoAlpha: 0, duration: 4, ease: 'none' })
+        const draw = line.draw()
+        if (draw) tl.add(draw, '<')
+        tl.fromTo(q(`.${styles.marlon} img`), { x: 0, xPercent: 112 }, { x: 0, xPercent: 0, duration: 1.1, ease: 'expo.out' }, 1.4)
+          .fromTo(q(`.${styles.mello} img`), { x: 0, xPercent: -112 }, { x: 0, xPercent: 0, duration: 1.1, ease: 'expo.out' }, '<0.12')
+          .fromTo(q(`.${styles.crown}`), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, '-=0.6')
+          .fromTo(q(`.${styles.nav} li`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, stagger: 0.08 }, '-=0.4')
+          .fromTo(q(`.${styles.social} li`), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, '<0.1')
+          .to(q(`.${styles.cross}`), { opacity: 0.9, duration: 0.6 }, '<')
+          .add(() => setHomeReady(true))
+      }),
+    )
+
+    return () => {
+      registerIntro(null)
+      ctx.revert()
+    }
+  }, [line, registerIntro, setHomeReady])
+
+  return (
+    <section ref={root} id="home" className={styles.home} aria-label="Home">
+      <div className={styles.bg}>
+        <img src={hero.src} alt={hero.alt} width={812} height={1078} fetchPriority="high" decoding="async" />
+      </div>
+      <div className={styles.blur} aria-hidden="true">
+        <img src={heroBlur.src} alt="" width={600} height={796} fetchPriority="high" decoding="async" />
+      </div>
+      <div className={styles.tint} />
+      <span className={styles.cross} aria-hidden="true" />
+      <p className={styles.kicker}>{site.tagline}</p>
+
+      <div className={styles.lockup}>
+        <div className={styles.lockupInner}>
+          <span className={styles.crown} aria-hidden="true">
+            <img src="/brand/crown-light.svg" alt="" width={118} height={84} />
+          </span>
+          <h1 className={styles.name}>
+            <span className={`${styles.half} ${styles.marlon}`}>
+              <img src="/brand/marlon-light.svg" alt="Marlon" width={361} height={150} />
+            </span>
+            <span className={`${styles.half} ${styles.mello}`}>
+              <img src="/brand/mello-light.svg" alt="Mello" width={316} height={160} />
+            </span>
+          </h1>
+          <nav className={styles.nav} aria-label="Main">
+            <ul>
+              {nav.map((n) => (
+                <li key={n.to}>
+                  <a href={n.to} data-to={n.to}>{n.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <ul className={styles.social}>
+            <li>
+              <a href={site.contact.instagram.url} target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4.2" />
+                  <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                Instagram
+              </a>
+            </li>
+            <li>
+              <a href="#contact" data-to="#contact">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="1" />
+                  <path d="M3.5 6l8.5 7 8.5-7" />
+                </svg>
+                Contact
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <p className={styles.meta}>
+        {meta.map((lineSegs, i) => (
+          <span key={i} className={styles.metaLine}>
+            {lineSegs.map((seg, k) => (seg.strong ? <b key={k}>{seg.text}</b> : <span key={k}>{seg.text}</span>))}
+          </span>
+        ))}
+      </p>
+    </section>
+  )
+}

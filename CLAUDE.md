@@ -19,6 +19,7 @@ Vale para todas as sessões. Leia inteiro antes de mexer em qualquer coisa.
 | `public/brand/` | SVGs usados pelo site (coroa, wordmarks, metades, assinatura). |
 | `public/img/` | Fotos (`hero`, `hero-blur`, `work-01…06`, `interlude`, `bed` = suéter). |
 | `src/styles/tokens.css` | Tokens + reset mínimo. Use sempre as variáveis, nunca valores soltos. |
+| `src/sections/<Nome>/` | Uma pasta por seção (`Home.tsx` + `Home.module.css`). |
 | `src/content/site.ts` | Todo o conteúdo, tipado. Texto nenhum fica hardcoded em componente. |
 | `*.zip` | Arquivos originais, ignorados no git. |
 
@@ -34,7 +35,7 @@ Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
 - **DiagonalLine**: progresso guardado, recalculado no resize. Opacidade .16 depois da Home; some abaixo de 1024px.
 - **SectionIndex** ("01 / 04 · home", 4 salas como na referência: home, highlights, timeline, bio; o Portal é passagem) e **Legal** (Credits · Privacy → `#credits`, aparece com `homeReady || pastHome`).
 
-**Como a Home se liga nisso** (hoje existe um `HomePlaceholder` em `App.tsx` que faz o mínimo): em `useLayoutEffect`, crie um `gsap.context()` e chame `registerIntro(() => ctx.add(() => { ...timeline do homeIn da referência, com tl.add(line.draw(), "<") ..., tl.add(() => setHomeReady(true)) }))`. No cleanup: `registerIntro(null)` e `ctx.revert()`. Com reduced motion o Veil não roda, então a Home precisa nascer no estado final por conta própria.
+**Como a Home se liga nisso** (exemplo pronto em `src/sections/Home/Home.tsx`): em `useLayoutEffect`, crie um `gsap.context()` e chame `registerIntro(() => ctx.add(() => { ...timeline com tl.add(line.draw(), "<") ..., tl.add(() => setHomeReady(true)) }))`. No cleanup: `registerIntro(null)` e `ctx.revert()`. Com reduced motion o Veil não roda: a seção nasce no estado final pelo CSS (`@media (prefers-reduced-motion: reduce)` no próprio módulo).
 
 **ScrollTriggers globais** usam `refreshPriority: -1` para recalcular depois do pin do Highlights.
 
@@ -113,6 +114,7 @@ Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
 - CSS com `transform` + GSAP `xPercent`/`yPercent`: passe sempre `x: 0` / `y: 0` junto, senão o elemento fica fora da tela. No protótipo, o logo da Home e o ano da Timeline sumiram por isso.
 - Crie os ScrollTriggers depois do pin do Highlights, ou use `refreshPriority`, senão as posições saem erradas.
 - Logo com foto dentro: use SVG inline com `<clipPath>`, com `transform` em cada `<path>` (nunca `<g>` dentro do clipPath), e `<image>`. Não use `mask-image` no CSS.
+- GSAP lê o `transform` computado e grava inline. Se o CSS muda o `scale` por breakpoint, o valor congela no resize. Separe: o wrapper externo leva o movimento do GSAP, o interno leva o `scale` do CSS (como `.lockup` / `.lockupInner` na Home).
 - Os SVGs da coroa e do logo não têm width/height: **sempre dê largura ou altura explícita**.
 - React: animações em `useLayoutEffect` + `gsap.context()`, com `revert` no unmount (o StrictMode monta duas vezes em dev).
 

@@ -50,6 +50,9 @@ export interface Contact {
   whatsapp: string | null
 }
 
+/** A line of mono text; strong segments render in paper. */
+export type MetaLine = { text: string; strong?: boolean }[]
+
 export interface Site {
   /** Small caption. The name is never typed: use the SVG wordmark. */
   tagline: string
@@ -63,6 +66,13 @@ export interface Site {
   work: Season[]
   editorials: Editorial[]
   photos: Photo[]
+  home: {
+    hero: Photo
+    heroBlur: Photo
+    nav: { label: string; to: string }[]
+    /** Bottom-right corner, desktop only */
+    meta: MetaLine[]
+  }
   bio: {
     words: [string, string, string]
     offDuty: string[]
@@ -186,6 +196,21 @@ export const site: Site = {
   editorials: [], // TODO: editorials (title, year, credit, photos)
 
   photos: Object.values(photos),
+
+  home: {
+    hero: photos.hero,
+    heroBlur: photos.heroBlur,
+    nav: [
+      { label: 'Highlights', to: '#highlights' },
+      { label: 'Timeline', to: '#timeline' },
+      { label: 'Bio', to: '#bio' },
+    ],
+    // REVIEW: wording (reference had placeholder text). No "campaign": none confirmed yet.
+    meta: [
+      [{ text: '1.93 m', strong: true }, { text: ' · season ' }, { text: '2026', strong: true }],
+      [{ text: 'runway · editorial' }],
+    ],
+  },
 
   bio: {
     words: ['Restless', 'Ambitious', 'Warrior'],
