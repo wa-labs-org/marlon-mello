@@ -1,5 +1,10 @@
 .stage {
-  min-height: 100vh;
-  min-height: 100svh;
+  background: var(--ink);
+}
+/* placeholder rooms — each section sets its own height when built */
+.room {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
   background: var(--ink);
 }

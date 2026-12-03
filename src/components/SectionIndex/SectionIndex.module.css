@@ -1,0 +1,14 @@
+.index {
+  position: fixed;
+  right: var(--pad);
+  bottom: 18px;
+  z-index: 8;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-10);
+  letter-spacing: .2em;
+  color: rgba(239, 233, 225, .45);
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity .5s;
+}
+.on { opacity: 1; }

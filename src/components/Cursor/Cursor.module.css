@@ -1,0 +1,22 @@
+.cursor {
+  position: fixed;
+  z-index: 99;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blood);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: width .3s var(--ease), height .3s var(--ease), opacity .3s;
+}
+.isLink {
+  width: 42px;
+  height: 42px;
+  background: transparent;
+  border: 1px solid var(--blood);
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor { display: none; }
+}

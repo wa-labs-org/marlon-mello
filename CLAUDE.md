@@ -22,6 +22,22 @@ Vale para todas as sessões. Leia inteiro antes de mexer em qualquer coisa.
 | `src/content/site.ts` | Todo o conteúdo, tipado. Texto nenhum fica hardcoded em componente. |
 | `*.zip` | Arquivos originais, ignorados no git. |
 
+## Peças globais (já prontas, ficam por cima de todas as seções)
+
+Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
+
+- **Scroll** (`src/providers/SmoothScrollProvider.tsx`, hook `useSmoothScroll()`): Lenis (`duration 1.1`) no ticker do GSAP, `lagSmoothing(0)`, `ScrollTrigger.update` no scroll. Expõe `lenis`, `scrollTo(alvo, opts)` (1.6s), `lock()`/`unlock()` (contados: cada lock pede um unlock). Com reduced motion não há Lenis: scroll nativo. Links internos: `<a href="#bio" data-to="#bio">`.
+- **Stage** (`src/providers/StageProvider.tsx`, hook `useStage()`): `homeReady`/`setHomeReady`, `pastHome` (bottom do `#home` a 70% da tela), `line.draw()`, `registerIntro()`/`playIntro()`. Dá `ScrollTrigger.refresh()` no `load` e no `document.fonts.ready`.
+- **Veil**: cortina com coroa 64px, "Model · São Paulo" (`site.tagline`) e logo em linha. Sobe `yPercent -100` em 0.9s `power3.inOut` após 0.25s; em 0.6s da timeline chama `playIntro()`; scroll destrava em 1.6s.
+- **Cursor**: ponto 8px, lerp 0.22; anel de 42px sobre `a`, `button` e `[data-cursor="link"]` (use isso nas linhas clicáveis). Não renderiza no touch nem no reduced motion.
+- **Grain**: `body::after` em `src/styles/global.css`.
+- **DiagonalLine**: progresso guardado, recalculado no resize. Opacidade .16 depois da Home; some abaixo de 1024px.
+- **SectionIndex** ("01 / 04 · home", 4 salas como na referência: home, highlights, timeline, bio; o Portal é passagem) e **Legal** (Credits · Privacy → `#credits`, aparece com `homeReady || pastHome`).
+
+**Como a Home se liga nisso** (hoje existe um `HomePlaceholder` em `App.tsx` que faz o mínimo): em `useLayoutEffect`, crie um `gsap.context()` e chame `registerIntro(() => ctx.add(() => { ...timeline do homeIn da referência, com tl.add(line.draw(), "<") ..., tl.add(() => setHomeReady(true)) }))`. No cleanup: `registerIntro(null)` e `ctx.revert()`. Com reduced motion o Veil não roda, então a Home precisa nascer no estado final por conta própria.
+
+**ScrollTriggers globais** usam `refreshPriority: -1` para recalcular depois do pin do Highlights.
+
 ## Quem é e pra que serve o site
 
 - Marlon Mello (Marlon Pires de Melo), modelo, São Paulo, 1,93 m. Fez passarela e editorial e quer mais desfiles, campanhas e fashion.

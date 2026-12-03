@@ -10,7 +10,9 @@ import '@fontsource/jetbrains-mono/500.css'
 // variable: wght, wdth, slnt, opsz (family 'Roboto Flex Variable') — Text Pressure only
 import '@fontsource-variable/roboto-flex/standard.css'
 
+import 'lenis/dist/lenis.css'
 import './styles/tokens.css'
+import './styles/global.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

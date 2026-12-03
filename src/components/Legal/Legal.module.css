@@ -1,0 +1,21 @@
+.legal {
+  position: fixed;
+  left: var(--pad);
+  bottom: 18px;
+  z-index: 8;
+  display: flex;
+  gap: 18px;
+  opacity: 0;
+  transition: opacity .5s;
+}
+.on { opacity: 1; }
+.legal a {
+  font-family: var(--mono);
+  font-size: var(--fs-mono-10);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .5);
+  transition: color .2s;
+}
+.legal a:hover,
+.legal a:focus-visible { color: var(--paper); }

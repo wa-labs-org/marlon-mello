@@ -1,0 +1,26 @@
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: none;
+}
+.crown { width: 64px; height: auto; }
+.line {
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .55);
+}
+/* the name is always the logo, never typed */
+.logo { width: clamp(160px, 20vw, 260px); height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .veil { display: none; }
+}
