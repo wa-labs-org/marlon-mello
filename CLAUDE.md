@@ -73,7 +73,7 @@ Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
 | medida gigante | `clamp(120px, 24vw, 360px)` | `--fs-measure` |
 | ano | `clamp(96px, 15vw, 240px)` | `--fs-year` |
 | h3 | `clamp(24px, 3.4vw, 46px)` | `--fs-h3` |
-| faixa | `clamp(28px, 4.4vw, 58px)` | `--fs-ribbon` |
+| faixa | `clamp(24px, 3.4vw, 44px)` (≈20% menor que a referência, a pedido) | `--fs-ribbon` |
 | texto que acende | `clamp(22px, min(4.2vw, 6.8vh), 58px)` | `--fs-breath` |
 | corpo | 15px | `--fs-body` |
 | mono | 13 / 12 / 11 / 10px | `--fs-mono-13` … `--fs-mono-10` |
