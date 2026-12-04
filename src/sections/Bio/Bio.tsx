@@ -428,12 +428,18 @@ export function Bio() {
         <BladeLogo variant="line" shown={footLogoOn} label="Marlon Mello" className={styles.footLogo} duration={1.8} />
         {/* the signature writes itself, stroke by stroke (brand rule: here, at the close) */}
         <Signature draw={signOn} className={styles.sig} duration={2} />
-        <div className={styles.legal}>
-          <p>
-            Credits · {CREDITS.length ? CREDITS.map((c) => `Photography: ${c}`).join(' · ') : bio.creditsFallback}
-            {CREDITS.length > 0 && SOME_UNCREDITED && ` · ${bio.creditsPartial}`}
-          </p>
-          <p>{bio.privacy}</p>
+        <div className={styles.legalRow}>
+          <div className={styles.legal}>
+            <p>
+              Credits · {CREDITS.length ? CREDITS.map((c) => `Photography: ${c}`).join(' · ') : bio.creditsFallback}
+              {CREDITS.length > 0 && SOME_UNCREDITED && ` · ${bio.creditsPartial}`}
+            </p>
+            <p>{bio.privacy}</p>
+          </div>
+          {/* smooth scroll back to the Home (SmoothScrollProvider handles data-to) */}
+          <a className={`${styles.toTop} ${btn.wipe}`} href="#home" data-to="#home">
+            {bio.backToTop} <i aria-hidden="true">↑</i>
+          </a>
         </div>
       </footer>
     </section>

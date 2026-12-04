@@ -194,6 +194,8 @@ export interface Site {
     }
     /** Foot of the page (#credits) */
     privacy: string
+    /** Footer button back to the Home */
+    backToTop: string
     /** Shown when no photo credit is known yet */
     creditsFallback: string
     /** Appended while some photos still have no credit */
@@ -485,6 +487,7 @@ export const site: Site = {
       note: 'São Paulo, Brazil · available worldwide · Portuguese, some English', // REVIEW
     },
     privacy: 'Privacy · No cookies. No tracking.',
+    backToTop: 'Back to top', // REVIEW
     creditsFallback: 'Photography credits to be confirmed', // TODO: replace once photo credits are known
     creditsPartial: 'other photography credits to be confirmed', // REVIEW
   },
