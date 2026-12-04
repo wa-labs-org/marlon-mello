@@ -118,7 +118,17 @@
   color: rgba(239, 233, 225, .4);
   text-transform: uppercase;
 }
+/* the label behind the value: outline only, centred, between the rules */
+.measLabel {
+  position: absolute;
+  inset: 0;
+  /* the longest label (HEIGHT, 2.58em in Anton) spans the rules' width; capped by the room between top and base */
+  font-size: min(36vw, 66vh);
+  --stroke: rgba(239, 233, 225, .42);
+}
 .mask {
+  position: relative;
+  z-index: 1;
   overflow: hidden;
   line-height: .92;
   text-align: center;

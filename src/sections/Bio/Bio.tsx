@@ -3,6 +3,7 @@ import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { hoverAnimFor, playHoverAnim } from '../../lib/hoverAnims'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
+import { StrokeWord } from '../../components/StrokeWord/StrokeWord'
 import styles from './Bio.module.css'
 
 const { bio, measurements: m, contact } = site
@@ -67,6 +68,8 @@ function useFileExists(href: string) {
 export function Bio() {
   const root = useRef<HTMLElement>(null)
   const [det, setDet] = useState(0)
+  // the outline label behind the value: appears (and draws) as the value starts to rise
+  const [labelOn, setLabelOn] = useState(false)
   const hasComposite = useFileExists(site.compositeHref)
 
   useLayoutEffect(() => {
@@ -82,6 +85,7 @@ export function Bio() {
       const tick = q(`.${styles.measTick}`)[0]
 
       if (reduce) {
+        setLabelOn(true)
         // no motion, but the measure still follows the scroll (content, not animation)
         ScrollTrigger.create({
           trigger: measures,
@@ -125,6 +129,7 @@ export function Bio() {
         scrollTrigger: { trigger: measures, start: 'top bottom', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
         onUpdate: () => {
           const p = st.p
+          setLabelOn(p > 0.08)
           word.style.transform = `translateY(${((1 - expoOut(clamp01((p - 0.08) / 0.34))) * 115).toFixed(2)}%)`
           hud.style.opacity = String(clamp01((p - 0.3) / 0.12))
           const wp = clamp01((p - 0.44) / 0.52)
@@ -191,6 +196,8 @@ export function Bio() {
         <div className={styles.stage}>
           <span className={styles.rule} style={{ top: '24%' }}><small>top</small></span>
           <span className={styles.rule} style={{ bottom: '24%' }}><small>base</small></span>
+          {/* what is being measured, huge and in outline only, behind the value */}
+          <StrokeWord text={label} visible={labelOn} className={styles.measLabel} />
           <div className={styles.mask}>
             <span className={styles.measWord}>{value}</span>
           </div>
