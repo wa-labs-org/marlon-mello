@@ -37,53 +37,81 @@ export function Timeline() {
       )
       if (reduce) return // CSS holds the final state
 
-      // title rises, the year follows, the rail fades in
+      // ENTRY · left: title rises, the year follows, the rail fades in (reverses when scrolling back above)
       const rise = gsap.timeline({ paused: true })
       rise
         .fromTo(q('[data-pressure-row]'), { y: '115%' }, { y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.12 })
         .fromTo(q(`.${styles.yearRise}`), { y: 0, yPercent: 115 }, { y: 0, yPercent: 0, duration: 1.1, ease: 'expo.out' }, 0.2)
         .to(q(`.${styles.hud}`), { opacity: 1, duration: 0.6 }, '-=0.5')
-      ScrollTrigger.create({ trigger: el, start: 'top 70%', once: true, onEnter: () => { rise.play() } })
-
-      // rows come in by batch
-      ScrollTrigger.batch(q(`.${styles.ev}`), {
-        start: 'top 92%',
-        onEnter: (els) =>
-          gsap.fromTo(els, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.08 }),
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 70%',
+        onEnter: () => { rise.timeScale(1).play() },
+        onLeaveBack: () => { rise.timeScale(1.6).reverse() },
       })
-    }, el)
 
-    return () => ctx.revert()
-  }, [])
+      // EXIT · left: as the section leaves, the block lifts and is wiped from the bottom up (scrubbed)
+      gsap.fromTo(
+        q(`.${styles.leftInner}`),
+          { y: 0, clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 },
+          {
+            y: -70,
+            clipPath: 'inset(0% 0% 100% 0%)',
+            opacity: 0.2,
+            ease: 'power2.in',
+            immediateRender: false,
+            scrollTrigger: { trigger: el, start: 'bottom 95%', end: 'bottom 35%', scrub: 0.5 },
+          },
+        )
 
-  return (
-    <section ref={root} id="timeline" className={styles.timeline} aria-label="Timeline">
-      <div className={styles.tl}>
-        <div className={styles.left}>
-          <span className={styles.kicker}>{kicker}</span>
-          <PressureTitle rows={TITLE_ROWS} label={title} rise />
-          {entry && (
-            <>
-              <div className={styles.yearMask} aria-hidden="true">
-                <span className={styles.yearRise}>
-                  {/* key: a new year remounts the span and replays the stamp */}
-                  <span key={entry.year} className={styles.year}>{entry.year}</span>
-                </span>
-              </div>
-              <div className={styles.hud} aria-hidden="true">
-                <div className={styles.rail}>
-                  {ENTRIES.map((_, i) => (
-                    <i key={i} style={{ left: `${railPos(i)}%` }} />
-                  ))}
-                  <span className={styles.tick} style={{ left: `${railPos(cur)}%` }} />
+        // rows: ENTRY from below as they come up the screen, EXIT up and out as they pass the top.
+        // Entry on the <li>, exit on the row inside it, so the two scrubs never fight over the same element.
+        q(`.${styles.rows} > li`).forEach((li) => {
+          const row = li.querySelector<HTMLElement>(`.${styles.ev}`)
+          if (!row) return
+          // not the kind label: its hover animation (hoverAnims, overwrite: 'auto') would kill this tween
+        const inner = [row.querySelector('h3'), row.querySelector('p')]
+          gsap.timeline({ scrollTrigger: { trigger: li, start: 'top bottom', end: 'top 72%', scrub: 0.5 } })
+            .fromTo(li, { y: 80, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: 'power3.out' })
+            .fromTo(inner, { x: 0, xPercent: 0, y: 0, yPercent: 60 }, { y: 0, yPercent: 0, ease: 'power3.out', stagger: 0.08 }, 0)
+          gsap.timeline({ scrollTrigger: { trigger: li, start: 'bottom 30%', end: 'bottom 2%', scrub: 0.5 } })
+            .fromTo(row, { y: 0, autoAlpha: 1, scale: 1 }, { y: -60, autoAlpha: 0, scale: 0.97, ease: 'power2.in', immediateRender: false })
+        })
+      }, el)
+
+      return () => ctx.revert()
+    }, [])
+
+    return (
+      <section ref={root} id="timeline" className={styles.timeline} aria-label="Timeline">
+        <div className={styles.tl}>
+          <div className={styles.left}>
+            <div className={styles.leftInner}>
+            <span className={styles.kicker}>{kicker}</span>
+            <PressureTitle rows={TITLE_ROWS} label={title} rise />
+            {entry && (
+              <>
+                <div className={styles.yearMask} aria-hidden="true">
+                  <span className={styles.yearRise}>
+                    {/* key: a new year remounts the span and replays the stamp */}
+                    <span key={entry.year} className={styles.year}>{entry.year}</span>
+                  </span>
                 </div>
-                <div className={styles.read}>
-                  <span className={styles.n}>{`${pad2(cur + 1)} / ${pad2(ENTRIES.length)}`}</span>
-                  <span key={cur} className={styles.k}>{entry.kind}</span>
+                <div className={styles.hud} aria-hidden="true">
+                  <div className={styles.rail}>
+                    {ENTRIES.map((_, i) => (
+                      <i key={i} style={{ left: `${railPos(i)}%` }} />
+                    ))}
+                    <span className={styles.tick} style={{ left: `${railPos(cur)}%` }} />
+                  </div>
+                  <div className={styles.read}>
+                    <span className={styles.n}>{`${pad2(cur + 1)} / ${pad2(ENTRIES.length)}`}</span>
+                    <span key={cur} className={styles.k}>{entry.kind}</span>
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
+              </>
+            )}
+          </div>
         </div>
 
         <div className={styles.right}>
