@@ -117,6 +117,13 @@ export interface Site {
     /** Shown only while some entry is a TODO placeholder */
     sampleNote: string
   }
+  /** Scroll passage Timeline → Bio (decorative, aria-hidden) */
+  portal: {
+    /** Mono, top-left, over the paper; fades as the O grows */
+    eyebrow: string
+    /** Appears on the ink, just before Bio */
+    line: string
+  }
   bio: {
     words: [string, string, string]
     offDuty: string[]
@@ -300,6 +307,11 @@ export const site: Site = {
     kicker: '03 · timeline',
     title: 'Timeline',
     sampleNote: 'sample content · entries to be confirmed with Marlon', // REVIEW
+  },
+
+  portal: {
+    eyebrow: '04 · bio · restless, ambitious, warrior', // REVIEW
+    line: 'bio · restless · ambitious · warrior', // REVIEW
   },
 
   bio: {

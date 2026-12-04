@@ -8,6 +8,7 @@ import { Legal } from './components/Legal/Legal'
 import { Home } from './sections/Home/Home'
 import { Highlights } from './sections/Highlights/Highlights'
 import { Timeline } from './sections/Timeline/Timeline'
+import { Portal } from './sections/Portal/Portal'
 import styles from './App.module.css'
 
 export default function App() {
@@ -23,7 +24,7 @@ export default function App() {
           <Home />
           <Highlights />
           <Timeline />
-          <section id="portal" className={styles.room} aria-hidden="true" />
+          <Portal />
           <section id="bio" className={styles.room} aria-label="Bio">
             <div id="credits" />
           </section>
