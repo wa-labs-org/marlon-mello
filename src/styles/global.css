@@ -28,3 +28,7 @@ body::after {
 
 /* <Photo> wraps its <img> in a <picture>: keep it out of layout so `parent img` rules still apply */
 picture { display: contents; }
+
+/* the custom cursor (src/components/Cursor) replaces the system one, only while it is tracking */
+html.has-cursor,
+html.has-cursor * { cursor: none !important; }
