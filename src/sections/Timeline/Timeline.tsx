@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
 import { site, timelineEntries } from '../../content/site'
+import { hoverAnimFor, playHoverAnim } from '../../lib/hoverAnims'
 import styles from './Timeline.module.css'
 
 const { kicker, title, sampleNote } = site.timeline
@@ -11,18 +12,6 @@ const HAS_TODO = ENTRIES.some((e) => e.todo)
 const pad2 = (n: number) => String(n).padStart(2, '0')
 /** Rail position of item i (0–100%) */
 const railPos = (i: number) => (ENTRIES.length > 1 ? (i / (ENTRIES.length - 1)) * 100 : 0)
-
-/* hover animations on the kind label, alternating by row */
-type Anim = 'case' | 'blade' | 'arrows'
-const ANIMS: Anim[] = ['case', 'blade', 'arrows']
-const playAnim: Record<Anim, (el: HTMLElement) => void> = {
-  case: (el) =>
-    gsap.fromTo(el, { letterSpacing: '0.2em', opacity: 0.4 }, { letterSpacing: '0em', opacity: 1, duration: 0.6, ease: 'expo.out', overwrite: 'auto' }),
-  blade: (el) =>
-    gsap.fromTo(el, { skewY: -6, y: 0, yPercent: 18, opacity: 0.3 }, { skewY: 0, y: 0, yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out', overwrite: 'auto' }),
-  arrows: (el) =>
-    gsap.fromTo(el, { x: -16, opacity: 0.3 }, { x: 0, opacity: 1, duration: 0.5, ease: 'back.out(1.6)', overwrite: 'auto' }),
-}
 
 /** 03 · Timeline — reference: overview/index.html #timeline, marlon.css "TIMELINE", page.js block 03. */
 export function Timeline() {
@@ -67,12 +56,6 @@ export function Timeline() {
     return () => ctx.revert()
   }, [])
 
-  const onEnterRow = (e: PointerEvent<HTMLDivElement>, anim: Anim) => {
-    if (prefersReducedMotion()) return
-    const demo = e.currentTarget.querySelector<HTMLElement>('[data-demo]')
-    if (demo) playAnim[anim](demo)
-  }
-
   return (
     <section ref={root} id="timeline" className={styles.timeline} aria-label="Timeline">
       <div className={styles.tl}>
@@ -107,13 +90,13 @@ export function Timeline() {
           {HAS_TODO && <p className={styles.sample}>{sampleNote}</p>}
           <ol className={styles.rows}>
             {ENTRIES.map((e, i) => {
-              const anim = ANIMS[i % ANIMS.length]
+              const anim = hoverAnimFor(i)
               return (
                 <li key={`${e.year}-${e.title}`}>
                   <div
                     className={`${styles.ev} ${i === cur ? styles.cur : ''}`}
                     data-cursor="link" /* ring on hover, like the reference's .ev */
-                    onPointerEnter={(ev) => onEnterRow(ev, anim)}
+                    onPointerEnter={(ev) => playHoverAnim(ev.currentTarget, anim)}
                   >
                     <span className={styles.idx}>{pad2(i + 1)}</span>
                     <div>

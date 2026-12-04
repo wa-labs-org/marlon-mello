@@ -127,6 +127,21 @@ export interface Site {
   bio: {
     words: [string, string, string]
     offDuty: string[]
+    kicker: string
+    /** Black and white, sticky on the left */
+    photo: Photo
+    /** Small mono line above the paragraph */
+    aside: string
+    /** Lights up word by word on scroll */
+    text: string
+    contact: {
+      title: string
+      note: string
+    }
+    /** Foot of the page (#credits) */
+    privacy: string
+    /** Shown when no photo credit is known yet */
+    creditsFallback: string
   }
   meta: {
     title: string
@@ -317,6 +332,18 @@ export const site: Site = {
   bio: {
     words: ['Restless', 'Ambitious', 'Warrior'],
     offDuty: ['Basketball', 'PC games'],
+    kicker: '04 · bio',
+    photo: photos.sweater,
+    aside: '/ São Paulo · available worldwide', // REVIEW
+    // REVIEW: written by the AI from the brief only (no facts added). Replace with Marlon's own words.
+    text:
+      'Model based in São Paulo, Brazil. 1.93 m. Restless, ambitious, a warrior. From punk to tailoring, runway and editorial. In 2026 he walked São Paulo Fashion Week for FORCA and À La Garçonne, and Casa de Criadores for Dayony Moura and Leandro Castro. Off duty: basketball and PC games. Available worldwide.',
+    contact: {
+      title: 'Measures · contact',
+      note: 'São Paulo, Brazil · available worldwide · Portuguese, some English', // REVIEW
+    },
+    privacy: 'Privacy · No cookies. No tracking.',
+    creditsFallback: 'Photography credits to be confirmed', // TODO: replace once photo credits are known
   },
 
   meta: {

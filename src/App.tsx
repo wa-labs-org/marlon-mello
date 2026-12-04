@@ -9,6 +9,7 @@ import { Home } from './sections/Home/Home'
 import { Highlights } from './sections/Highlights/Highlights'
 import { Timeline } from './sections/Timeline/Timeline'
 import { Portal } from './sections/Portal/Portal'
+import { Bio } from './sections/Bio/Bio'
 import styles from './App.module.css'
 
 export default function App() {
@@ -25,9 +26,7 @@ export default function App() {
           <Highlights />
           <Timeline />
           <Portal />
-          <section id="bio" className={styles.room} aria-label="Bio">
-            <div id="credits" />
-          </section>
+          <Bio />
         </main>
       </StageProvider>
     </SmoothScrollProvider>
