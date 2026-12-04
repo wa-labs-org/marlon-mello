@@ -8,7 +8,7 @@ import styles from './Home.module.css'
 export function Home() {
   const root = useRef<HTMLElement>(null)
   const { line, registerIntro, setHomeReady } = useStage()
-  const { hero, heroBlur, nav, meta } = site.home
+  const { hero, nav, meta } = site.home
 
   useLayoutEffect(() => {
     const el = root.current
@@ -51,10 +51,11 @@ export function Home() {
   return (
     <section ref={root} id="home" className={styles.home} aria-label="Home">
       <div className={styles.bg}>
-        <img src={hero.src} alt={hero.alt} width={812} height={1078} fetchPriority="high" decoding="async" />
+        <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchPriority="high" decoding="async" />
       </div>
       <div className={styles.blur} aria-hidden="true">
-        <img src={heroBlur.src} alt="" width={600} height={796} fetchPriority="high" decoding="async" />
+        {/* same file as the hero (one download), blurred in CSS */}
+        <img src={hero.src} alt="" width={hero.width} height={hero.height} decoding="async" />
       </div>
       <div className={styles.tint} />
       <span className={styles.cross} aria-hidden="true" />

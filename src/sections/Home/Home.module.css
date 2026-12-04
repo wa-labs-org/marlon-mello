@@ -20,7 +20,7 @@
   mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%);
 }
 .bg img { transform: translateX(-50%); }
-.blur img { transform: translateX(-50%) scale(1.04); }
+.blur img { transform: translateX(-50%) scale(1.04); filter: blur(18px); }
 
 .tint {
   position: absolute;

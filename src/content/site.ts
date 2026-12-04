@@ -11,6 +11,9 @@ export interface Photo {
   /** Photographer / show credit. null = unknown (TODO) */
   credit: string | null
   kind: PhotoKind
+  /** Intrinsic size, for width/height attributes (no layout shift) */
+  width?: number
+  height?: number
 }
 
 export interface Measurements {
@@ -67,8 +70,8 @@ export interface Site {
   editorials: Editorial[]
   photos: Photo[]
   home: {
+    /** Also used, blurred by CSS, for the veil-lift blur layer */
     hero: Photo
-    heroBlur: Photo
     nav: { label: string; to: string }[]
     /** Bottom-right corner, desktop only */
     meta: MetaLine[]
@@ -87,16 +90,21 @@ export interface Site {
 
 const photos = {
   hero: {
+    // TODO: 10.1 MB PNG — compress (WebP/AVIF + JPG fallback, ~2400px wide) before launch
+    src: '/img/hero3.png',
+    alt: 'Marlon walking the runway against an orange backdrop, in a black leather jacket and leather trousers', // REVIEW
+    credit: null, // TODO: credit
+    kind: 'runway',
+    width: 4095,
+    height: 2305,
+  },
+  runwayOrange: {
     src: '/img/hero.jpg',
     alt: 'Marlon on the runway against an orange backdrop, wearing a leather jacket',
     credit: null, // TODO: credit
     kind: 'runway',
-  },
-  heroBlur: {
-    src: '/img/hero-blur.jpg',
-    alt: '', // decorative blurred copy of the hero
-    credit: null,
-    kind: 'runway',
+    width: 812,
+    height: 1078,
   },
   work01: {
     src: '/img/work-01.jpg',
@@ -199,7 +207,6 @@ export const site: Site = {
 
   home: {
     hero: photos.hero,
-    heroBlur: photos.heroBlur,
     nav: [
       { label: 'Highlights', to: '#highlights' },
       { label: 'Timeline', to: '#timeline' },

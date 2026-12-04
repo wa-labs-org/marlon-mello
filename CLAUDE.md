@@ -17,7 +17,7 @@ Vale para todas as sessões. Leia inteiro antes de mexer em qualquer coisa.
 | `design-system/` | Referência viva (não é o site). `assets/overview/index.html` + `assets/marlon.css` + `assets/page.js`; catálogo em `design-system.html`. |
 | `brand-package/` | Pacote de marca original (logos, coroa, escrita, assinatura em SVG/PNG, `cores-e-fontes.txt`). |
 | `public/brand/` | SVGs usados pelo site (coroa, wordmarks, metades, assinatura). |
-| `public/img/` | Fotos (`hero`, `hero-blur`, `work-01…06`, `interlude`, `bed` = suéter). |
+| `public/img/` | Fotos. Hero da Home: `hero3.png` (passarela, fundo laranja, widescreen; o blur da abertura é a mesma foto com `filter: blur` no CSS). Também `hero.jpg` (mesma passarela, retrato), `image-upscaled-4K.png` (FORCA, asfalto) e `hero2.png` (ainda sem uso), `work-01…06`, `interlude`, `bed` = suéter. `hero-blur.jpg` não é mais usado. |
 | `src/styles/tokens.css` | Tokens + reset mínimo. Use sempre as variáveis, nunca valores soltos. |
 | `src/sections/<Nome>/` | Uma pasta por seção (`Home.tsx` + `Home.module.css`). |
 | `src/content/site.ts` | Todo o conteúdo, tipado. Texto nenhum fica hardcoded em componente. |
