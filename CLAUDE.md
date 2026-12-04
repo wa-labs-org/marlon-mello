@@ -22,6 +22,7 @@ Vale para todas as sessões. Leia inteiro antes de mexer em qualquer coisa.
 | `src/styles/tokens.css` | Tokens + reset mínimo. Use sempre as variáveis, nunca valores soltos. |
 | `src/sections/<Nome>/` | Uma pasta por seção (`Home.tsx` + `Home.module.css`). |
 | `src/content/site.ts` | Todo o conteúdo, tipado. Texto nenhum fica hardcoded em componente. |
+| `scripts/composite/composite.html` | Fonte do `public/composite.pdf` (2 páginas, A4 paisagem). Para regerar: abrir no Chrome → Imprimir → Salvar como PDF, paisagem, sem margens, gráficos de fundo ligados. Fatos iguais aos do `site.ts`. |
 | `*.zip` | Arquivos originais, ignorados no git. |
 
 ## Peças globais (já prontas, ficam por cima de todas as seções)
@@ -107,7 +108,7 @@ Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
 - Editoriais: TODO, com campo de crédito.
 - Cada foto tem `src`, `alt` (inglês, descritivo), `credit` e `kind` (`runway | editorial | polaroid | backstage`).
   - Crédito conhecido: Casa de Criadores · Dayony Moura, foto de Marcelo Soubhia / @agfotosite (ainda não se sabe qual arquivo). O resto é TODO.
-- Composite: link `/composite.pdf`. O botão some se o arquivo não existir.
+- Composite: link `/composite.pdf` (gerado de `scripts/composite/composite.html`). O botão some se o arquivo não existir.
 - Nada de prêmios, números, clientes ou marcas inventados. **Todo texto escrito pela IA leva o marcador `// REVIEW`.**
 
 ## Armadilhas já vistas no protótipo

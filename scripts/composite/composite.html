@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--
+  Composite card source → public/composite.pdf (2 pages, A4 landscape).
+  Regenerate: open this file in Chrome → Print → Save as PDF, layout Landscape, margins None,
+  "Background graphics" on. Paths are relative to the repo (fonts from node_modules, photos from
+  public/img/opt, so run `npm install` and `npm run images` first).
+  Facts come from src/content/site.ts: keep both in sync. The name is never typed: SVG wordmarks only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marlon Mello · Composite</title>
+<style>
+  @font-face { font-family: Anton; src: url(../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Mono; font-weight: 400; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Mono; font-weight: 500; src: url(../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2) format('woff2'); }
+
+  @page { size: 297mm 210mm; margin: 0; }
+  :root { --paper: #EFE9E1; --ink: #0E0E0E; --blood: #FF4D1A; --pad: 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page {
+    position: relative; width: 297mm; height: 210mm; overflow: hidden;
+    background: var(--ink); color: var(--paper); page-break-after: always; break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .mono { font-family: Mono, monospace; text-transform: uppercase; letter-spacing: .16em; }
+  img { display: block; }
+
+  /* ---------- front ---------- */
+  .front .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .front .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,14,14,.55) 0%, rgba(14,14,14,0) 55%), linear-gradient(0deg, rgba(14,14,14,.5) 0%, rgba(14,14,14,0) 30%); }
+  .front .tl { position: absolute; top: var(--pad); left: var(--pad); font-size: 8pt; }
+  .front .lockup { position: absolute; left: var(--pad); bottom: 22mm; width: 98mm; }
+  .front .lockup .crown { width: 26mm; margin-bottom: 5mm; }
+  .front .lockup .word { width: 100%; }
+  .front .br { position: absolute; right: var(--pad); bottom: var(--pad); font-size: 8pt; text-align: right; }
+  .front .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 1.6mm; background: var(--blood); }
+
+  /* ---------- back ---------- */
+  .back { display: grid; grid-template-columns: 84mm 1fr 70mm; gap: 4mm; padding: var(--pad); }
+  .info { display: flex; flex-direction: column; padding-right: 4mm; }
+  .info .word { width: 74mm; }
+  .info .tag { font-size: 7.5pt; color: rgba(239,233,225,.6); margin-top: 4mm; }
+  .meas { margin-top: 10mm; border-top: .3mm solid rgba(239,233,225,.18); }
+  .meas div { display: flex; justify-content: space-between; align-items: baseline; padding: 2.1mm 0; border-bottom: .3mm solid rgba(239,233,225,.18); }
+  .meas dt { font-size: 7pt; color: rgba(239,233,225,.55); }
+  .meas dd { text-transform: none; font-family: Anton, sans-serif; font-size: 17pt; line-height: 1; letter-spacing: .01em; }
+  .meas dd small { font-family: Mono, monospace; font-size: 7pt; letter-spacing: .1em; color: rgba(239,233,225,.55); margin-left: 2mm; }
+  .contact { margin-top: auto; font-size: 7.5pt; line-height: 1.9; }
+  .contact .k { color: var(--blood); }
+  .contact .base { color: rgba(239,233,225,.6); margin-top: 2mm; }
+  .crownRow { display: flex; align-items: center; gap: 3mm; margin-top: 6mm; }
+  .crownRow img { width: 12mm; }
+  .crownRow span { flex: 1; height: .3mm; background: var(--blood); }
+
+  .tall, .stack img { width: 100%; height: 100%; object-fit: cover; }
+  .tall { object-position: 50% 20%; }
+  .stack { display: grid; grid-template-rows: 1fr 1fr; gap: 4mm; min-height: 0; }
+  .stack img { min-height: 0; object-position: 50% 25%; }
+</style>
+</head>
+<body>
+
+<!-- FRONT -->
+<section class="page front">
+  <img class="photo" src="../../public/img/opt/hero3-2400.jpg" alt="">
+  <div class="shade"></div>
+  <p class="tl mono">Model · São Paulo</p>
+  <div class="lockup">
+    <img class="crown" src="../../public/brand/crown-light.svg" alt="">
+    <img class="word" src="../../public/brand/wordmark-light.svg" alt="Marlon Mello">
+  </div>
+  <p class="br mono">Composite · 2026</p>
+  <div class="bar"></div>
+</section>
+
+<!-- BACK -->
+<section class="page back">
+  <div class="info">
+    <img class="word" src="../../public/brand/wordmark-line-light.svg" alt="Marlon Mello">
+    <p class="tag mono">Model · São Paulo</p>
+
+    <dl class="meas mono">
+      <div><dt>Height</dt><dd>1.93 m<small>6'4"</small></dd></div>
+      <div><dt>Chest</dt><dd>92</dd></div>
+      <div><dt>Waist</dt><dd>70</dd></div>
+      <div><dt>Hips</dt><dd>92</dd></div>
+      <div><dt>Shoes</dt><dd>43 BR</dd></div>
+      <div><dt>Hair</dt><dd>Blond</dd></div>
+      <div><dt>Eyes</dt><dd>Brown</dd></div>
+    </dl>
+
+    <div class="contact mono">
+      <p><span class="k">Email</span> · marlonpiresdemelo@gmail.com</p>
+      <p><span class="k">Instagram</span> · @marlonmellopirez</p>
+      <p class="base">São Paulo, Brazil · available worldwide<br>Portuguese, some English</p>
+    </div>
+    <div class="crownRow"><img src="../../public/brand/crown-blood.svg" alt=""><span></span></div>
+  </div>
+
+  <img class="tall" src="../../public/img/opt/bed-933.jpg" alt="">
+  <div class="stack">
+    <img src="../../public/img/opt/interlude-933.jpg" alt="">
+    <img src="../../public/img/opt/work-01-933.jpg" alt="">
+  </div>
+</section>
+
+</body>
+</html>

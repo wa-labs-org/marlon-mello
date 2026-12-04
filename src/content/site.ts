@@ -165,7 +165,6 @@ export interface Site {
 
 const photos = {
   hero: {
-    // TODO: 10.1 MB PNG — compress (WebP/AVIF + JPG fallback, ~2400px wide) before launch
     src: '/img/hero3.png',
     alt: 'Marlon walking the runway against an orange backdrop, in a black leather jacket and leather trousers', // REVIEW
     credit: null, // TODO: credit
