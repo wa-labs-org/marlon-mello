@@ -70,6 +70,8 @@
 }
 
 /* the same words, giant, outline only, drawn letter by letter on scroll (after React Bits' Stroke Text) */
+/* line + outline: one block so they leave together */
+.words { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .outline {
   position: absolute;
   inset: 0;

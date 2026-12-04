@@ -31,6 +31,17 @@ export function Home() {
         ease: 'none',
         scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
       })
+      // EXIT · the photo comes closer and darkens, the corner lines lift away
+      gsap.fromTo(
+        q(`.${styles.bg}, .${styles.blurReveal}`),
+        { scale: 1, opacity: 1 },
+        { scale: 1.1, opacity: 0.35, ease: 'none', immediateRender: false, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } },
+      )
+      gsap.fromTo(
+        q(`.${styles.kicker}, .${styles.meta}`),
+        { y: 0, opacity: 1 },
+        { y: -40, opacity: 0, ease: 'power1.in', immediateRender: false, scrollTrigger: { trigger: el, start: 'top top', end: '45% top', scrub: true } },
+      )
     }, el)
 
     // played by the Preloader as the screen splits
@@ -67,7 +78,9 @@ export function Home() {
         <Photo photo={hero} sizes={HERO_SIZES} loading="eager" decorative />
       </div>
       {canReveal && (
-        <RevealBlob src={photoUrl(reveal.src, 1600)} ratio={(reveal.width ?? 16) / (reveal.height ?? 9)} active={homeReady} />
+        <div className={styles.blurReveal}>
+          <RevealBlob src={photoUrl(reveal.src, 1600)} ratio={(reveal.width ?? 16) / (reveal.height ?? 9)} active={homeReady} />
+        </div>
       )}
       <div className={styles.tint} />
       <span className={styles.cross} aria-hidden="true" />

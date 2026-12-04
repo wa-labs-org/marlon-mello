@@ -128,6 +128,12 @@ export function Portal() {
         onUpdate: render,
         scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
       })
+      // EXIT · once the stage stops being sticky, the words lift and fade as Bio comes up
+      gsap.fromTo(
+        `.${styles.words}`,
+        { y: 0, opacity: 1 },
+        { y: -120, opacity: 0, ease: 'power2.in', immediateRender: false, scrollTrigger: { trigger: el, start: 'bottom bottom', end: 'bottom 30%', scrub: 0.5 } },
+      )
     }, el)
     render()
 
@@ -148,21 +154,23 @@ export function Portal() {
           {/* the brand crown, inline so it stays vector while it grows (the file is trusted, from public/brand) */}
           <span ref={oGlyph} className={styles.o} dangerouslySetInnerHTML={{ __html: crownSvg }} />
         </div>
-        <svg ref={outline} className={styles.outline}>
-          {WORDS.map((w) => (
-            <text key={w} textAnchor="middle" dominantBaseline="central">
-              {Array.from(w).map((c, i) => <tspan key={i}>{c}</tspan>)}
-            </text>
-          ))}
-        </svg>
-        <p ref={lineEl} className={styles.line}>
-          {WORDS.map((w, i) => (
-            <span key={w}>
-              {i > 0 && <i className={styles.dot}>·</i>}
-              {w}
-            </span>
-          ))}
-        </p>
+        <div className={styles.words}>
+          <svg ref={outline} className={styles.outline}>
+            {WORDS.map((w) => (
+              <text key={w} textAnchor="middle" dominantBaseline="central">
+                {Array.from(w).map((c, i) => <tspan key={i}>{c}</tspan>)}
+              </text>
+            ))}
+          </svg>
+          <p ref={lineEl} className={styles.line}>
+            {WORDS.map((w, i) => (
+              <span key={w}>
+                {i > 0 && <i className={styles.dot}>·</i>}
+                {w}
+              </span>
+            ))}
+          </p>
+        </div>
         <div className={styles.shards}>
           {SHARDS.map((s, i) => (
             <span

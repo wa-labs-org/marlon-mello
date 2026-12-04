@@ -22,6 +22,9 @@
 .bg img { transform: translateX(-50%); }
 .blur img { transform: translateX(-50%) scale(1.04); filter: blur(18px); }
 
+/* the cursor reveal, in a wrapper so it zooms with the photo on the way out */
+.blurReveal { position: absolute; inset: 0; pointer-events: none; }
+
 .tint {
   position: absolute;
   inset: 0;

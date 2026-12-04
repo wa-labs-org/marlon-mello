@@ -5,6 +5,7 @@ import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
 import { CountUp } from '../../components/CountUp/CountUp'
 import { StrokeWord } from '../../components/StrokeWord/StrokeWord'
+import { Signature } from '../../components/Signature/Signature'
 import styles from './Bio.module.css'
 
 const { bio, measurements: m, contact } = site
@@ -90,6 +91,8 @@ export function Bio() {
   const [det, setDet] = useState(0)
   // the outline label behind the value: appears (and draws) as the value starts to rise
   const [labelOn, setLabelOn] = useState(false)
+  // the closing signature writes itself as the page ends (reduced motion: whole from the start)
+  const [signOn, setSignOn] = useState(prefersReducedMotion)
   const hasComposite = useFileExists(site.compositeHref)
 
   useLayoutEffect(() => {
@@ -201,6 +204,18 @@ export function Bio() {
           hud.style.opacity = String(clamp01((p - 0.6) / 0.3))
         },
       })
+      // ENTRY · the TOP / BASE rules draw from the left as the stage comes in
+      gsap.fromTo(
+        q(`.${styles.rule}`),
+        { scaleX: 0 },
+        { scaleX: 1, transformOrigin: '0% 50%', ease: 'power2.out', stagger: 0.15, scrollTrigger: { trigger: measures, start: 'top 80%', end: 'top 10%', scrub: 0.5 } },
+      )
+      // EXIT · once the last measure is read the stage shrinks back and fades as the paper block comes over it
+      gsap.fromTo(
+        q(`.${styles.stage}`),
+        { scale: 1, opacity: 1 },
+        { scale: 0.9, opacity: 0, ease: 'power2.in', immediateRender: false, scrollTrigger: { trigger: measures, start: 'bottom bottom', end: 'bottom 30%', scrub: 0.5 } },
+      )
       // measures, 2 · pinned: one equal slice of scroll per measure, the rail runs through the seven
       const step = { p: 0 }
       gsap.to(step, {
@@ -213,15 +228,26 @@ export function Bio() {
         },
       })
 
-      // contact rows come in by batch
-      ScrollTrigger.batch(q(`.${styles.ledRow}, .${styles.row}`), {
-        start: 'top 92%',
-        onEnter: (els) =>
-          gsap.fromTo(els, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.06 }),
-      })
+      // CONTACT · each piece comes up from below as it enters (scrubbed, reversible) and lifts out at the top.
+      // Entry on the outer element, exit on what is inside it, so the two never fight.
+      const enterExit = (outer: Element, inner: Element | Element[], enterEnd = 'top 78%') => {
+        gsap.fromTo(outer, { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: 'power3.out', scrollTrigger: { trigger: outer, start: 'top bottom', end: enterEnd, scrub: 0.5 } })
+        gsap.fromTo(inner, { y: 0, autoAlpha: 1 }, { y: -40, autoAlpha: 0, ease: 'power2.in', immediateRender: false, scrollTrigger: { trigger: outer, start: 'top 18%', end: 'bottom top', scrub: 0.5 } })
+      }
+      const head = q(`.${styles.head}`)[0]
+      enterExit(head, [...head.children])
+      q(`.${styles.ledRow}`).forEach((r) => enterExit(r, [...r.children], 'top 85%'))
+      q(`.${styles.rows} > li`).forEach((li) => enterExit(li, li.querySelector(`.${styles.row}`)!))
+      const composite = q(`.${styles.composite}`)[0]
+      if (composite) gsap.fromTo(composite, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: 'power3.out', scrollTrigger: { trigger: composite, start: 'top bottom', end: 'top 80%', scrub: 0.5 } })
 
       // close: the outline crown rises slowly, the line logo is revealed left → right
       const credits = q(`.${styles.endmark}`)[0]
+      // ENTRY · tagline first, then (after the logo) the signature writes itself, then the legal lines
+      gsap.fromTo(q(`.${styles.tagline}`), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 0.85, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: credits, start: 'top 80%', toggleActions: 'play none none reverse' } })
+      ScrollTrigger.create({ trigger: credits, start: 'top 55%', onEnter: () => setSignOn(true), onLeaveBack: () => setSignOn(false) })
+      gsap.fromTo(q(`.${styles.legal} p`), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: q(`.${styles.legal}`)[0], start: 'top 95%', toggleActions: 'play none none reverse' } })
+      gsap.fromTo(q(`.${styles.endmark} .${styles.cross}`), { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.8, duration: 0.7, ease: 'back.out(2)', scrollTrigger: { trigger: credits, start: 'top 70%', toggleActions: 'play none none reverse' } })
       gsap.fromTo(
         q(`.${styles.footCrown}`),
         { y: 0, yPercent: 16 },
@@ -360,7 +386,8 @@ export function Bio() {
         <span className={styles.cross} aria-hidden="true" />
         <div className={styles.tagline}>{site.tagline}</div>
         <img className={styles.footLogo} src="/brand/wordmark-line-light.svg" alt="Marlon Mello" width={12971} height={3240} loading="lazy" />
-        <img className={styles.sig} src="/brand/signature-light.svg" alt="Marlon's signature" width={1842} height={1216} loading="lazy" />
+        {/* the signature writes itself, stroke by stroke (brand rule: here, at the close) */}
+        <Signature draw={signOn} className={styles.sig} duration={2} />
         <div className={styles.legal}>
           <p>
             Credits · {CREDITS.length ? CREDITS.map((c) => `Photography: ${c}`).join(' · ') : bio.creditsFallback}
