@@ -56,6 +56,8 @@ export function Highlights() {
       const pin = q(`.${styles.pin}`)[0]
       const track = q(`.${styles.reel}`)[0]
       const dist = () => track.scrollWidth - innerWidth
+      // the reel moves slower than the scroll (the reference ran 1:1, too fast on request)
+      const PACE = 1.6
 
       // the pinned horizontal reel
       const move = gsap.to(track, {
@@ -64,7 +66,7 @@ export function Highlights() {
         scrollTrigger: {
           trigger: pin,
           start: 'top top',
-          end: () => '+=' + dist(),
+          end: () => '+=' + dist() * PACE,
           pin: true,
           anticipatePin: 1, // no one-frame jump when the pin engages on fast touch scrolls
           scrub: 0.6,

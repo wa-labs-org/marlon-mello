@@ -62,7 +62,9 @@
   padding-top: .04em;
 }
 .logoRow > span {
-  display: inline-block;
+  /* block, not inline-block: the img's % width must resolve before the lazy SVG loads,
+     or it sits at its 120px minimum, grows to 560px on load and shifts every trigger below */
+  display: block;
   transform: translateY(115%);
 }
 /* stacked wordmark: ≥ 120px wide (brand minimum) */
@@ -89,7 +91,8 @@
 /* ---------- 2 · measures ---------- */
 .measures {
   position: relative;
-  height: 280vh;
+  /* 100vh to come in + 70vh of scroll per measure (7), so each value is read before the next */
+  height: 590vh;
 }
 .stage {
   position: sticky;

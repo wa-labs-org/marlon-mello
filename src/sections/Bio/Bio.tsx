@@ -26,6 +26,11 @@ const MEASURES: [value: string, label: string][] = [
   [m.eyes, 'eyes'],
 ]
 const railPos = (i: number) => (i / (MEASURES.length - 1)) * 100
+const COUNT = MEASURES.length
+/** pinned phase progress → which measure (each gets an equal slice, see .measures height in the CSS) */
+const measureAt = (p: number) => Math.min(COUNT - 1, Math.floor(p * COUNT))
+/** the tick crosses each mark in the middle of that measure's slice */
+const tickAt = (p: number) => `${(clamp01((p * COUNT - 0.5) / (COUNT - 1)) * 100).toFixed(2)}%`
 
 /* measures table (4 columns, 2 on phones) */
 const LEDGER: [string, string][] = [
@@ -90,12 +95,11 @@ export function Bio() {
         // no motion, but the measure still follows the scroll (content, not animation)
         ScrollTrigger.create({
           trigger: measures,
-          start: 'top bottom',
+          start: 'top top',
           end: 'bottom bottom',
           onUpdate: (s) => {
-            const wp = clamp01((s.progress - 0.44) / 0.52)
-            setDet(Math.round(wp * (MEASURES.length - 1)))
-            tick.style.left = `${wp * 100}%`
+            setDet(measureAt(s.progress))
+            tick.style.left = tickAt(s.progress)
           },
         })
         return // CSS holds every other final state
@@ -122,20 +126,28 @@ export function Bio() {
         },
       })
 
-      // measures: value rises, the rail runs through the seven
-      const st = { p: 0 }
-      gsap.to(st, {
+      // measures, 1 · entry (the stage scrolls in): the first value rises, the HUD fades in
+      const inn = { p: 0 }
+      gsap.to(inn, {
         p: 1,
         ease: 'none',
-        scrollTrigger: { trigger: measures, start: 'top bottom', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: measures, start: 'top bottom', end: 'top top', scrub: 0.5, invalidateOnRefresh: true },
         onUpdate: () => {
-          const p = st.p
-          setLabelOn(p > 0.08)
-          word.style.transform = `translateY(${((1 - expoOut(clamp01((p - 0.08) / 0.34))) * 115).toFixed(2)}%)`
-          hud.style.opacity = String(clamp01((p - 0.3) / 0.12))
-          const wp = clamp01((p - 0.44) / 0.52)
-          setDet(Math.round(wp * (MEASURES.length - 1)))
-          tick.style.left = `${wp * 100}%`
+          const p = inn.p
+          setLabelOn(p > 0.2)
+          word.style.transform = `translateY(${((1 - expoOut(clamp01((p - 0.2) / 0.6))) * 115).toFixed(2)}%)`
+          hud.style.opacity = String(clamp01((p - 0.6) / 0.3))
+        },
+      })
+      // measures, 2 · pinned: one equal slice of scroll per measure, the rail runs through the seven
+      const step = { p: 0 }
+      gsap.to(step, {
+        p: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: measures, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+        onUpdate: () => {
+          setDet(measureAt(step.p))
+          tick.style.left = tickAt(step.p)
         },
       })
 

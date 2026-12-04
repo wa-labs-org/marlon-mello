@@ -27,12 +27,14 @@ export function CountUp({ value, play, className }: Props) {
   const el = useRef<HTMLSpanElement>(null)
 
   useLayoutEffect(() => {
-    const node = el.current
-    const n = parse(value)
-    if (!node || !n || prefersReducedMotion()) return
     // write into React's own text node (replacing it would leave React updating a detached one)
-    const text = node.firstChild
+    const text = el.current?.firstChild
     if (!(text instanceof Text)) return
+    // always start from the current value: React has already written it, but a running count
+    // (or text with no number, like "Blond") must not keep the previous one on screen
+    text.nodeValue = value
+    const n = parse(value)
+    if (!n || prefersReducedMotion()) return
     const write = (v: number) => { text.nodeValue = v.toFixed(n.decimals) + n.rest }
     const state = { v: 0 }
     let tween: gsap.core.Tween | undefined
@@ -49,12 +51,12 @@ export function CountUp({ value, play, className }: Props) {
         io.disconnect()
         run()
       }, { rootMargin: '0px 0px -8% 0px' })
-      io.observe(node)
-      return () => { io.disconnect(); tween?.kill(); text.nodeValue = value }
+      io.observe(text.parentElement!)
+      return () => { io.disconnect(); tween?.kill() }
     }
-    if (!play) { write(0); return () => { text.nodeValue = value } }
+    if (!play) { write(0); return }
     run()
-    return () => { tween?.kill(); text.nodeValue = value }
+    return () => tween?.kill()
   }, [value, play])
 
   return <span ref={el} className={className}>{value}</span>

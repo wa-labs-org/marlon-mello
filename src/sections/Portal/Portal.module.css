@@ -1,7 +1,7 @@
 /* Portal — values copied from marlon.css "portal: scroll-driven, between Timeline and Bio". */
 .portal {
   position: relative;
-  height: 300vh;
+  height: 420vh; /* reference 300vh: slowed down on request, the scene's phases are proportional */
   background: var(--ink);
 }
 .stage {
