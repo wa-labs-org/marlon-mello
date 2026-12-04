@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap, prefersReducedMotion } from '../../lib/motion'
 import { site } from '../../content/site'
+import crownSvg from '../../../public/brand/crown-ink.svg?raw'
 import styles from './Portal.module.css'
 
 const { eyebrow, line } = site.portal
@@ -13,7 +14,10 @@ const DRAW_TO = 0.97
 const DRAW_OVERLAP = 6 // how many letters draw at once
 const DASH = 7 // dash length in em: longer than any Anton outline
 
-/** The page flips to ink here; the O is gone by then. */
+/** The crown's thickest ink (base band, left of the central blade), as a fraction of its box:
+ *  computed from crown-ink.svg (inner radius ≈ 8.5% of the width), so the dive lands in solid ink. */
+const DIVE = { x: 0.314, y: 0.805 }
+/** The page flips to ink here; the crown is gone by then. */
 const FLIP = 0.69
 const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1)
 const steer = gsap.parseEase('power2.inOut')
@@ -33,7 +37,7 @@ const SHARDS: { depth: Depth; left: string; top: string; glyph: 'M' | '&' | 'cro
 
 /**
  * Portal — reference: overview/index.html #portal, page.js "portal".
- * A scroll-driven passage from Timeline to Bio: the camera dives into the stroke of a giant O
+ * A scroll-driven passage from Timeline to Bio: the camera dives into the ink of the giant brand crown
  * (font-size, not scale, so the vector stays sharp) and the paper turns to ink.
  */
 export function Portal() {
@@ -87,9 +91,12 @@ export function Portal() {
       const p = prox.p
       const travel = clamp01((p - 0.15) / 0.597)
       if (p < FLIP + 0.03) {
-        og.style.fontSize = `${(64 * Math.pow(46, travel)).toFixed(2)}vmin`
-        // Anton's O has a narrow counter: steer into the stroke, not the hole
-        ow.style.transform = `translate3d(${(30 * steer(clamp01((travel - 0.1) / 0.7))).toFixed(2)}%,0,0)`
+        // width, not scale: the inline SVG stays sharp at any size
+        og.style.width = `${(70 * Math.pow(46, travel)).toFixed(2)}vmin`
+        // the crown is mostly air: steer from its centre into its thickest ink
+        const k = steer(clamp01((travel - 0.1) / 0.7))
+        const fx = 0.5 + (DIVE.x - 0.5) * k, fy = 0.5 + (DIVE.y - 0.5) * k
+        og.style.transform = `translate3d(${(-fx * 100).toFixed(3)}%,${(-fy * 100).toFixed(3)}%,0)`
       }
       ow.style.opacity = p >= FLIP ? '0' : '1'
       eb.style.opacity = String(0.55 * (1 - clamp01((p - 0.42) / 0.16)))
@@ -138,7 +145,8 @@ export function Portal() {
       <div ref={stage} className={styles.stage}>
         <div ref={eyebrowEl} className={styles.eyebrow}>{eyebrow}</div>
         <div ref={oWrap} className={styles.oWrap}>
-          <span ref={oGlyph} className={styles.o}>O</span>
+          {/* the brand crown, inline so it stays vector while it grows (the file is trusted, from public/brand) */}
+          <span ref={oGlyph} className={styles.o} dangerouslySetInnerHTML={{ __html: crownSvg }} />
         </div>
         <svg ref={outline} className={styles.outline}>
           {WORDS.map((w) => (

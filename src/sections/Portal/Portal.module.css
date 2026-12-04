@@ -20,12 +20,21 @@
   z-index: 2;
   line-height: 1;
 }
+.oWrap { width: 0; height: 0; }
+/* the brand crown, centred on the stage; JS grows its width and steers it into its thickest ink */
 .o {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: block;
-  font-family: var(--anton);
-  font-size: 64vmin;
-  line-height: 1;
-  color: var(--ink);
+  width: 70vmin;
+  transform: translate3d(-50%, -50%, 0);
+}
+.o svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
 }
 .eyebrow {
   position: absolute;
