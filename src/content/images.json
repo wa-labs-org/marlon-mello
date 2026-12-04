@@ -1,0 +1,101 @@
+{
+  "/img/hero3.png": {
+    "name": "hero3",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "width": 4095,
+    "height": 2305
+  },
+  "/img/hero.jpg": {
+    "name": "hero",
+    "widths": [
+      480,
+      800,
+      812
+    ],
+    "width": 812,
+    "height": 1078
+  },
+  "/img/work-01.jpg": {
+    "name": "work-01",
+    "widths": [
+      480,
+      800,
+      933
+    ],
+    "width": 933,
+    "height": 1400
+  },
+  "/img/work-02.jpg": {
+    "name": "work-02",
+    "widths": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 853
+  },
+  "/img/work-03.jpg": {
+    "name": "work-03",
+    "widths": [
+      480,
+      770
+    ],
+    "width": 770,
+    "height": 1024
+  },
+  "/img/work-04.jpg": {
+    "name": "work-04",
+    "widths": [
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 891
+  },
+  "/img/work-05.jpg": {
+    "name": "work-05",
+    "widths": [
+      480,
+      800,
+      933
+    ],
+    "width": 933,
+    "height": 1400
+  },
+  "/img/work-06.jpg": {
+    "name": "work-06",
+    "widths": [
+      480,
+      800,
+      828
+    ],
+    "width": 828,
+    "height": 1031
+  },
+  "/img/interlude.jpg": {
+    "name": "interlude",
+    "widths": [
+      480,
+      800,
+      933
+    ],
+    "width": 933,
+    "height": 1400
+  },
+  "/img/bed.jpg": {
+    "name": "bed",
+    "widths": [
+      480,
+      800,
+      933
+    ],
+    "width": 933,
+    "height": 1400
+  }
+}

@@ -5,10 +5,10 @@ Vale para todas as sessões. Leia inteiro antes de mexer em qualquer coisa.
 ## Projeto
 
 - Vite + React + TypeScript, estilos em CSS Modules (`*.module.css`). Deploy previsto na Vercel (build `npm run build`, saída `dist/`).
-- Comandos: `npm run dev` · `npm run build` (tsc + vite) · `npm run preview` · `npm run lint` (oxlint, veio com o template do Vite).
-- Dependências permitidas: `gsap` (com ScrollTrigger), `lenis` e as fontes `@fontsource/anton`, `@fontsource/inter` (400/500/700), `@fontsource/jetbrains-mono` (400/500), `@fontsource-variable/roboto-flex` (`standard.css` = eixos wght, wdth, slnt, opsz; família `'Roboto Flex Variable'`). **Pergunte antes de instalar qualquer outra coisa.**
+- Comandos: `npm run dev` · `npm run build` (tsc + vite) · `npm run preview` · `npm run lint` (oxlint, veio com o template do Vite) · `npm run images` (sharp, `scripts/images.mjs`: gera `public/img/opt/*` em AVIF/WebP/JPG + `src/content/images.json`, `public/og.jpg` e os ícones; rode de novo ao trocar ou adicionar foto e commite o resultado).
+- Dependências permitidas: `sharp` (dev, só para `npm run images`), `gsap` (com ScrollTrigger), `lenis` e as fontes `@fontsource/anton`, `@fontsource/inter` (400/500/700), `@fontsource/jetbrains-mono` (400/500), `@fontsource-variable/roboto-flex` (`standard.css` = eixos wght, wdth, slnt, opsz; família `'Roboto Flex Variable'`). **Pergunte antes de instalar qualquer outra coisa.**
 - Fontes importadas em `src/main.tsx`. Nada de Google Fonts ou CDN.
-- Roboto Flex é pesada (~250 kB só o subset latin): carregue só onde o Text Pressure aparece, se o Lighthouse reclamar.
+- Roboto Flex é pesada (~250 kB só o subset latin): **não** é importada no `main.tsx`; `src/lib/pressureFont.ts` carrega em idle depois do `load` (o `PressureTitle` chama) e dá `ScrollTrigger.refresh()` na troca.
 
 ### Pastas
 
@@ -18,6 +18,7 @@ Vale para todas as sessões. Leia inteiro antes de mexer em qualquer coisa.
 | `brand-package/` | Pacote de marca original (logos, coroa, escrita, assinatura em SVG/PNG, `cores-e-fontes.txt`). |
 | `public/brand/` | SVGs usados pelo site (coroa, wordmarks, metades, assinatura). |
 | `public/img/` | Fotos. Hero da Home: `hero3.png` (passarela, fundo laranja, widescreen; o blur da abertura é a mesma foto com `filter: blur` no CSS). Também `hero.jpg` (mesma passarela, retrato), `image-upscaled-4K.png` (FORCA, asfalto) e `hero2.png` (ainda sem uso), `work-01…06`, `interlude`, `bed` = suéter. `hero-blur.jpg` não é mais usado. |
+| `public/img/opt/` | Fotos geradas por `npm run images` (não edite à mão). Use sempre `<Photo photo sizes>` (`src/components/Photo`): `<picture>` AVIF → WebP → JPG com srcset, lazy por padrão; só a foto da Home é `eager` + `fetchPriority="high"` (e tem preload no `index.html`). |
 | `src/styles/tokens.css` | Tokens + reset mínimo. Use sempre as variáveis, nunca valores soltos. |
 | `src/sections/<Nome>/` | Uma pasta por seção (`Home.tsx` + `Home.module.css`). |
 | `src/content/site.ts` | Todo o conteúdo, tipado. Texto nenhum fica hardcoded em componente. |

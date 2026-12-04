@@ -2,7 +2,11 @@ import { useLayoutEffect, useRef } from 'react'
 import { gsap, prefersReducedMotion } from '../../lib/motion'
 import { useStage } from '../../hooks/useStage'
 import { site } from '../../content/site'
+import { Photo } from '../../components/Photo/Photo'
 import styles from './Home.module.css'
+
+/** Rendered width of the hero (height: 100svh, width: auto, 16:9 photo). Also in index.html's preload. */
+const HERO_SIZES = '178vh'
 
 /** 01 · Home — reference: overview/index.html #home, marlon.css "HOME", page.js homeIn(). */
 export function Home() {
@@ -51,11 +55,12 @@ export function Home() {
   return (
     <section ref={root} id="home" className={styles.home} aria-label="Home">
       <div className={styles.bg}>
-        <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchPriority="high" decoding="async" />
+        {/* height: 100%, width: auto → rendered width ≈ 178vh (16:9) */}
+        <Photo photo={hero} sizes={HERO_SIZES} loading="eager" fetchPriority="high" />
       </div>
       <div className={styles.blur} aria-hidden="true">
         {/* same file as the hero (one download), blurred in CSS */}
-        <img src={hero.src} alt="" width={hero.width} height={hero.height} decoding="async" />
+        <Photo photo={hero} sizes={HERO_SIZES} loading="eager" decorative />
       </div>
       <div className={styles.tint} />
       <span className={styles.cross} aria-hidden="true" />
@@ -68,10 +73,10 @@ export function Home() {
           </span>
           <h1 className={styles.name}>
             <span className={`${styles.half} ${styles.marlon}`}>
-              <img src="/brand/marlon-light.svg" alt="Marlon" width={361} height={150} />
+              <img src="/brand/marlon-light.svg" alt="Marlon Mello" width={361} height={150} />
             </span>
             <span className={`${styles.half} ${styles.mello}`}>
-              <img src="/brand/mello-light.svg" alt="Mello" width={316} height={160} />
+              <img src="/brand/mello-light.svg" alt="" width={316} height={160} />
             </span>
           </h1>
           <nav className={styles.nav} aria-label="Main">

@@ -17,5 +17,8 @@
   color: rgba(239, 233, 225, .5);
   transition: color .2s;
 }
+/* ≥ 44px touch target without moving the text */
+.legal a { position: relative; }
+.legal a::after { content: ""; position: absolute; left: -9px; right: -9px; top: -16px; bottom: -16px; }
 .legal a:hover,
 .legal a:focus-visible { color: var(--paper); }

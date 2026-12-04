@@ -25,3 +25,6 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::after { animation: none; }
 }
+
+/* <Photo> wraps its <img> in a <picture>: keep it out of layout so `parent img` rules still apply */
+picture { display: contents; }

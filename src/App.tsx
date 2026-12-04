@@ -19,8 +19,6 @@ export default function App() {
         <Cursor />
         <Veil />
         <DiagonalLine />
-        <Legal />
-        <SectionIndex />
         <main className={styles.stage}>
           <Home />
           <Highlights />
@@ -28,6 +26,9 @@ export default function App() {
           <Portal />
           <Bio />
         </main>
+        {/* fixed chrome: after <main> so screen readers and Tab reach the content first */}
+        <SectionIndex />
+        <Legal />
       </StageProvider>
     </SmoothScrollProvider>
   )

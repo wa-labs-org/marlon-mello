@@ -4,21 +4,29 @@ import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
 import { KnockoutLogo } from '../../components/KnockoutLogo/KnockoutLogo'
 import { site } from '../../content/site'
+import { Photo } from '../../components/Photo/Photo'
+import { photoUrl } from '../../lib/images'
 import styles from './Highlights.module.css'
 
 const { kicker, title, intro, frames, closing, ribbon } = site.highlights
 const TITLE_ROWS: PressureRow[] = [{ text: title[0] }, { text: title[1], outline: true }]
 const SIZE = { a: styles.wA, b: styles.wB, c: styles.wC } as const
+/* frame width × 1.12, or the 62vh × 1.12 height × 2:3 cover, whichever is wider */
+const SIZES = {
+  a: '(max-width: 760px) max(88vw, 47vh), 50vw',
+  b: '(max-width: 760px) max(72vw, 47vh), max(34vw, 47vh)',
+  c: '(max-width: 760px) max(63vw, 47vh), max(27vw, 47vh)',
+} as const
 
 /** One ribbon line: line wordmark, then the words with a crown before each. */
 function RibbonLine() {
   return (
     <>
-      <img className={styles.wm} src="/brand/wordmark-line-light.svg" alt="" width={12971} height={3240} />{' '}
-      <img className={styles.cr} src="/brand/crown-light.svg" alt="" width={1040} height={740} />{' '}
+      <img className={styles.wm} src="/brand/wordmark-line-light.svg" alt="" width={12971} height={3240} loading="lazy" />{' '}
+      <img className={styles.cr} src="/brand/crown-light.svg" alt="" width={1040} height={740} loading="lazy" />{' '}
       {ribbon.map((w) => (
         <Fragment key={w}>
-          {w} <img className={styles.cr} src="/brand/crown-light.svg" alt="" width={1040} height={740} />{' '}
+          {w} <img className={styles.cr} src="/brand/crown-light.svg" alt="" width={1040} height={740} loading="lazy" />{' '}
         </Fragment>
       ))}
     </>
@@ -58,6 +66,7 @@ export function Highlights() {
           start: 'top top',
           end: () => '+=' + dist(),
           pin: true,
+          anticipatePin: 1, // no one-frame jump when the pin engages on fast touch scrolls
           scrub: 0.6,
           invalidateOnRefresh: true,
         },
@@ -137,14 +146,7 @@ export function Highlights() {
 
           {frames.map((f, i) => (
             <figure key={f.photo.src} className={`${styles.frame} ${SIZE[f.size]} ${f.bw ? styles.bw : ''}`}>
-              <img
-                src={f.photo.src}
-                alt={f.photo.alt}
-                width={f.photo.width}
-                height={f.photo.height}
-                loading="lazy"
-                decoding="async"
-              />
+              <Photo photo={f.photo} sizes={SIZES[f.size]} />
               <span className={styles.num} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <figcaption className={styles.cap}>
                 {f.caption}
@@ -154,17 +156,9 @@ export function Highlights() {
           ))}
 
           <div className={styles.knock}>
-            <img
-              className={styles.knockBg}
-              src={closing.src}
-              alt=""
-              width={closing.width}
-              height={closing.height}
-              loading="lazy"
-              decoding="async"
-            />
+            <Photo photo={closing} sizes="100vw" className={styles.knockBg} decorative />
             <div className={styles.knockCenter}>
-              <KnockoutLogo src={closing.src} className={styles.knockLogo} />
+              <KnockoutLogo src={photoUrl(closing.src, 933)} className={styles.knockLogo} />
             </div>
           </div>
         </div>

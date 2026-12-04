@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { hoverAnimFor, playHoverAnim } from '../../lib/hoverAnims'
 import { site } from '../../content/site'
+import { Photo } from '../../components/Photo/Photo'
 import styles from './Bio.module.css'
 
 const { bio, measurements: m, contact } = site
@@ -100,7 +101,8 @@ export function Bio() {
       rise
         .fromTo(q(`.${styles.logoRow} > span`), { y: '115%' }, { y: 0, duration: 1.1, ease: 'expo.out' })
         .fromTo(q(`.${styles.photo} img`), { clipPath: 'inset(0 0 0 28%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1.2, ease: 'expo.out' }, 0)
-      ScrollTrigger.create({ trigger: q(`.${styles.text}`)[0], start: 'top 70%', once: true, onEnter: () => { rise.play() } })
+      // trigger on the whole opening: on phones the photo sits above the text and must open as it enters
+      ScrollTrigger.create({ trigger: q(`.${styles.open}`)[0], start: 'top 70%', once: true, onEnter: () => { rise.play() } })
 
       // the paragraph lights word by word
       const words = q(`.${styles.w}`)
@@ -162,14 +164,14 @@ export function Bio() {
       {/* 1 · opening */}
       <div className={styles.open}>
         <div className={styles.photo}>
-          <img src={bio.photo.src} alt={bio.photo.alt} width={bio.photo.width} height={bio.photo.height} loading="lazy" decoding="async" />
+          <Photo photo={bio.photo} sizes="(max-width: 900px) 100vw, 45vw" />
         </div>
         <div className={styles.text}>
           <span className={styles.kicker}>{bio.kicker}</span>
           <h2 className={styles.logo} aria-label="Marlon Mello">
             <span className={styles.logoRow}>
               <span>
-                <img src="/brand/wordmark-light.svg" alt="" width={1757} height={1530} />
+                <img src="/brand/wordmark-light.svg" alt="" width={1757} height={1530} loading="lazy" />
               </span>
             </span>
           </h2>
@@ -255,12 +257,12 @@ export function Bio() {
       {/* 4 · close */}
       <footer id="credits" className={styles.endmark}>
         <span className={styles.footCrown} aria-hidden="true">
-          <img src="/brand/crown-outline.svg" alt="" width={1040} height={740} />
+          <img src="/brand/crown-outline.svg" alt="" width={1040} height={740} loading="lazy" />
         </span>
         <span className={styles.cross} aria-hidden="true" />
         <div className={styles.tagline}>{site.tagline}</div>
-        <img className={styles.footLogo} src="/brand/wordmark-line-light.svg" alt="Marlon Mello" width={12971} height={3240} />
-        <img className={styles.sig} src="/brand/signature-light.svg" alt="Marlon's signature" width={1842} height={1216} />
+        <img className={styles.footLogo} src="/brand/wordmark-line-light.svg" alt="Marlon Mello" width={12971} height={3240} loading="lazy" />
+        <img className={styles.sig} src="/brand/signature-light.svg" alt="Marlon's signature" width={1842} height={1216} loading="lazy" />
         <div className={styles.legal}>
           <p>
             Credits · {CREDITS.length ? CREDITS.map((c) => `Photography: ${c}`).join(' · ') : bio.creditsFallback}

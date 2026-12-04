@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap, prefersReducedMotion } from '../../lib/motion'
+import { loadPressureFont } from '../../lib/pressureFont'
 import styles from './PressureTitle.module.css'
 
 export interface PressureRow {
@@ -36,6 +37,7 @@ export function PressureTitle({ rows, label, as: Tag = 'h2', className, rise = f
   const root = useRef<HTMLHeadingElement>(null)
 
   useLayoutEffect(() => {
+    loadPressureFont() // shared, once per page
     const el = root.current
     if (!el || prefersReducedMotion()) return
     const chars = Array.from(el.querySelectorAll<HTMLElement>('[data-ch]'))

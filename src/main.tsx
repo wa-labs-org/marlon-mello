@@ -7,8 +7,7 @@ import '@fontsource/inter/500.css'
 import '@fontsource/inter/700.css'
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/500.css'
-// variable: wght, wdth, slnt, opsz (family 'Roboto Flex Variable') — Text Pressure only
-import '@fontsource-variable/roboto-flex/standard.css'
+// Roboto Flex (Text Pressure only) is loaded lazily by src/lib/pressureFont.ts
 
 import 'lenis/dist/lenis.css'
 import './styles/tokens.css'

@@ -2,6 +2,8 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
+// phones: the address bar showing/hiding must not re-measure every trigger mid-scroll (pin jumps)
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 export { gsap, ScrollTrigger }
 

@@ -81,6 +81,14 @@
   transition: opacity .2s;
 }
 .nav a:hover { opacity: .5; }
+/* touch targets ≥ 44px after the phone scale (.62): invisible hit areas, in lockup units.
+   Nav reaches up, social reaches down; they meet halfway (nav-top + 22) without overlapping. */
+.nav a, .social a { position: relative; }
+.nav a::after, .social a::after { content: ""; position: absolute; }
+.nav a::after { left: -12px; right: -12px; top: -55px; bottom: -6px; }
+.social a::after { left: -9px; right: -9px; top: -6px; bottom: -55px; }
+/* focus ring readable over the orange photo */
+.home :focus-visible { outline-color: var(--paper); }
 
 .social { position: absolute; left: 150px; top: calc(var(--nav-top) + 44px); display: flex; gap: 18px; }
 .social li { opacity: 0; transform: translateY(20px); }
@@ -136,7 +144,8 @@
   .lockupInner { transform: scale(.8); }
 }
 @media (max-width: 760px) {
-  .lockup { left: -4vw; }
+  /* 44px further left than the reference so MELLO keeps a margin from the right edge at 375px */
+  .lockup { left: calc(-4vw - 44px); }
   .lockupInner { transform: scale(.62); }
   .meta { display: none; }
   .tint { background: linear-gradient(180deg, rgba(14, 14, 14, .5) 0, rgba(14, 14, 14, .25) 40%, rgba(14, 14, 14, .7) 100%); }

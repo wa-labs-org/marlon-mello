@@ -102,7 +102,7 @@ export function Portal() {
               className={`${styles.shard} ${styles[s.depth]}`}
               style={{ left: s.left, top: s.top }}
             >
-              {s.glyph === 'crown' ? <img src="/brand/crown-light.svg" alt="" width={1040} height={740} /> : s.glyph}
+              {s.glyph === 'crown' ? <img src="/brand/crown-light.svg" alt="" width={1040} height={740} loading="lazy" /> : s.glyph}
             </span>
           ))}
         </div>

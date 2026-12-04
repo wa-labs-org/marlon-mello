@@ -347,7 +347,7 @@ export const site: Site = {
   },
 
   meta: {
-    title: 'Marlon Mello — Model, São Paulo',
+    title: 'Marlon Mello · Model · São Paulo',
     description:
       'Marlon Mello, model based in São Paulo, Brazil. 1.93 m. Runway and editorial. Available worldwide.', // REVIEW
     domain: 'marlonmello.com', // not verified
