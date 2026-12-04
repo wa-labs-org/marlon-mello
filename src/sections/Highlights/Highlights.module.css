@@ -44,6 +44,28 @@
   transform: translateY(20px);
 }
 
+/* opens the full book (overlay) */
+.bookLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 3.2vh;
+  padding: 12px 16px;
+  border: 1px solid var(--hair-paper);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: border-color .3s var(--ease), background .3s var(--ease), color .3s var(--ease);
+}
+.bookLink i { font-style: normal; color: var(--blood); transition: color .3s var(--ease); }
+.bookLink:hover, .bookLink:focus-visible { background: var(--blood); border-color: var(--blood); color: var(--ink); }
+.bookLink:hover i, .bookLink:focus-visible i { color: var(--ink); }
+
 /* frames */
 .frame {
   position: relative;
@@ -200,6 +222,6 @@
 /* reduced motion: no pin, no scroll scenes; the reel scrolls natively sideways */
 @media (prefers-reduced-motion: reduce) {
   .reel { width: auto; overflow-x: auto; overflow-y: hidden; }
-  .sub { opacity: 1; transform: none; }
+  .sub, .bookLink { opacity: 1; transform: none; }
   .frame img { will-change: auto; }
 }

@@ -18,6 +18,8 @@ Vale para todas as sessões. Leia inteiro antes de mexer em qualquer coisa.
 | `brand-package/` | Pacote de marca original (logos, coroa, escrita, assinatura em SVG/PNG, `cores-e-fontes.txt`). |
 | `public/brand/` | SVGs usados pelo site (coroa, wordmarks, metades, assinatura). |
 | `public/img/` | Fotos. Hero da Home: `hero3.png` (passarela, fundo laranja, widescreen; o blur da abertura é a mesma foto com `filter: blur` no CSS). Também `hero.jpg` (mesma passarela, retrato), `image-upscaled-4K.png` (FORCA, asfalto) e `hero2.png` (FORCA, deitado no asfalto: revelada sob o mouse na Home, em bolha líquida — `src/components/RevealBlob`, WebGL2 puro adaptado do pen "Helmet / Reveal" do prisoner849; só desktop com mouse, desligada no touch e com reduced motion), `work-01…06`, `interlude`, `bed` = suéter. `hero-blur.jpg` não é mais usado. |
+| `photos/book/` | Fontes do Book (galeria), vindas da pasta "Portfólio" do Drive do Marlon, reduzidas a 2400px. Não são publicadas: o `npm run images` gera as versões em `public/img/opt/book-*` (chave `/img/book/<arquivo>` no `images.json`). |
+| `public/video/` | Trechos de passarela do Book (H.264, sem áudio, `faststart`) + capa `.jpg`, convertidos com ffmpeg dos vídeos HEVC do Drive (ffmpeg não é dependência do projeto). |
 | `public/img/opt/` | Fotos geradas por `npm run images` (não edite à mão). Use sempre `<Photo photo sizes>` (`src/components/Photo`): `<picture>` AVIF → WebP → JPG com srcset, lazy por padrão; só a foto da Home é `eager` + `fetchPriority="high"` (e tem preload no `index.html`). |
 | `src/styles/tokens.css` | Tokens + reset mínimo. Use sempre as variáveis, nunca valores soltos. |
 | `src/sections/<Nome>/` | Uma pasta por seção (`Home.tsx` + `Home.module.css`). |
@@ -35,6 +37,7 @@ Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
 - **Cursor**: ponto 8px, lerp 0.22; anel de 42px sobre `a`, `button` e `[data-cursor="link"]` (use isso nas linhas clicáveis). Não renderiza no touch nem no reduced motion.
 - **Grain**: `body::after` em `src/styles/global.css`.
 - **DiagonalLine**: progresso guardado, recalculado no resize. Opacidade .16 depois da Home; some abaixo de 1024px.
+- **Book** (`src/components/Book/`): galeria em tela cheia por cima do site, aberta por qualquer `<a href="#book">` (tag na Home, link na introdução do Highlights) ou chegando em `/#book` (link pra mandar a booker). Filtros por tipo (All, Runway, Editorial, Backstage, Film), visualizador com ←/→, swipe e Esc, trava o scroll da página (`lock()`), rola nativo (`data-lenis-prevent`). Conteúdo em `site.book` (`items` + `films`).
 - **SectionIndex** ("01 / 04 · home", 4 salas como na referência: home, highlights, timeline, bio; o Portal é passagem) e **Legal** (Credits · Privacy → `#credits`, aparece com `homeReady || pastHome`).
 
 **Como a Home se liga nisso** (exemplo pronto em `src/sections/Home/Home.tsx`): em `useLayoutEffect`, crie um `gsap.context()` e chame `registerIntro(() => ctx.add(() => { ...timeline com tl.add(line.draw(), "<") ..., tl.add(() => setHomeReady(true)) }))`. No cleanup: `registerIntro(null)` e `ctx.revert()`. Com reduced motion o Preloader não roda: a seção nasce no estado final pelo CSS (`@media (prefers-reduced-motion: reduce)` no próprio módulo).
@@ -104,10 +107,10 @@ Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
 - Contato: e-mail marlonpiresdemelo@gmail.com · Instagram @marlonmellopirez · WhatsApp: **TODO (pergunte o número)**.
 - Trabalhos de 2026 (passarela):
   - São Paulo Fashion Week: FORCA, À La Garçonne
-  - Casa de Criadores 58: Dayony Moura (**TODO: confirmar a grafia**), Leandro Castro
+  - Casa de Criadores 58 (nov/2026): Dayony Moura (grafia confirmada pela descrição do arquivo no Drive), Leandro Castro
 - Editoriais: TODO, com campo de crédito.
 - Cada foto tem `src`, `alt` (inglês, descritivo), `credit` e `kind` (`runway | editorial | polaroid | backstage`).
-  - Crédito conhecido: Casa de Criadores · Dayony Moura, foto de Marcelo Soubhia / @agfotosite (ainda não se sabe qual arquivo). O resto é TODO.
+  - Crédito conhecido: Casa de Criadores 58 (Dayony Moura e Leandro Castro), foto de Marcelo Soubhia / @agfotosite (`runway-dayony-moura`, `runway-leandro-castro`, `runway-leandro-castro-finale` no Book). O resto é TODO. Os vídeos da SPFW têm a marca da transmissão oficial da SPFW: crédito TODO.
 - Composite: link `/composite.pdf` (gerado de `scripts/composite/composite.html`). O botão some se o arquivo não existir.
 - Nada de prêmios, números, clientes ou marcas inventados. **Todo texto escrito pela IA leva o marcador `// REVIEW`.**
 

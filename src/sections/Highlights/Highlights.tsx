@@ -95,6 +95,7 @@ export function Highlights() {
         .fromTo(q(`.${styles.kicker}`), { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0)
         .fromTo(q('[data-pressure-row]'), { y: '115%' }, { y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.12 }, 0)
         .fromTo(q(`.${styles.sub}`), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out' }, '-=0.6')
+        .fromTo(q(`.${styles.bookLink}`), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out' }, '-=0.65')
       // ENTRY · ribbon: wiped in from the left as the reel settles
       const ribbonIn = gsap.fromTo(
         q(`.${styles.ribbons}`),
@@ -214,6 +215,9 @@ export function Highlights() {
             <span className={styles.kicker}>{kicker}</span>
             <PressureTitle rows={TITLE_ROWS} label={title[0]} rise />
             <p className={styles.sub}>{intro}</p>
+            <a className={styles.bookLink} href="#book">
+              {site.book.open} <i aria-hidden="true">↗</i>
+            </a>
           </div>
 
           {frames.map((f, i) => (

@@ -116,7 +116,7 @@ export function Home() {
                 <li key={n.to}>
                   <a href={n.to} data-to={n.to}>
                     {n.label}
-                    <i className={styles.arrow} aria-hidden="true">↓</i>
+                    <i className={styles.arrow} aria-hidden="true">{n.to === '#book' ? '↗' : '↓'}</i>
                   </a>
                 </li>
               ))}

@@ -109,5 +109,331 @@
     ],
     "width": 933,
     "height": 1400
+  },
+  "/img/book/backstage-a-la-garconne.jpg": {
+    "name": "book-backstage-a-la-garconne",
+    "widths": [
+      480,
+      683
+    ],
+    "width": 683,
+    "height": 1024
+  },
+  "/img/book/backstage-bw-closeup.jpg": {
+    "name": "book-backstage-bw-closeup",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/backstage-bw-leather.jpg": {
+    "name": "book-backstage-bw-leather",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/backstage-bw-profile.jpg": {
+    "name": "book-backstage-bw-profile",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1601
+    ],
+    "width": 1601,
+    "height": 2400
+  },
+  "/img/book/backstage-trio-blue.jpg": {
+    "name": "book-backstage-trio-blue",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "width": 2400,
+    "height": 1601
+  },
+  "/img/book/backstage-trio-bw.jpg": {
+    "name": "book-backstage-trio-bw",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1601
+    ],
+    "width": 1601,
+    "height": 2400
+  },
+  "/img/book/editorial-blue-shirt.jpg": {
+    "name": "book-editorial-blue-shirt",
+    "widths": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 853
+  },
+  "/img/book/editorial-bw-attitude.jpg": {
+    "name": "book-editorial-bw-attitude",
+    "widths": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 853
+  },
+  "/img/book/editorial-bw-hands.jpg": {
+    "name": "book-editorial-bw-hands",
+    "widths": [
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 891
+  },
+  "/img/book/editorial-forca-asphalt.jpg": {
+    "name": "book-editorial-forca-asphalt",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "width": 1920,
+    "height": 2400
+  },
+  "/img/book/editorial-sweater.jpg": {
+    "name": "book-editorial-sweater",
+    "widths": [
+      480,
+      800,
+      1066
+    ],
+    "width": 1066,
+    "height": 1600
+  },
+  "/img/book/editorial-wine-gloves.jpg": {
+    "name": "book-editorial-wine-gloves",
+    "widths": [
+      480,
+      800,
+      1024
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  "/img/book/portrait-knees.jpg": {
+    "name": "book-portrait-knees",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/portrait-knit.jpg": {
+    "name": "book-portrait-knit",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/portrait-seated.jpg": {
+    "name": "book-portrait-seated",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/portrait-shoulders.jpg": {
+    "name": "book-portrait-shoulders",
+    "widths": [
+      480,
+      800,
+      1066
+    ],
+    "width": 1066,
+    "height": 1600
+  },
+  "/img/book/runway-a-la-garconne.jpg": {
+    "name": "book-runway-a-la-garconne",
+    "widths": [
+      480,
+      770
+    ],
+    "width": 770,
+    "height": 1024
+  },
+  "/img/book/runway-dayony-moura.jpg": {
+    "name": "book-runway-dayony-moura",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1800
+    ],
+    "width": 1800,
+    "height": 2400
+  },
+  "/img/book/runway-forca.jpg": {
+    "name": "book-runway-forca",
+    "widths": [
+      480,
+      800,
+      1200,
+      1320
+    ],
+    "width": 1320,
+    "height": 2346
+  },
+  "/img/book/runway-leandro-castro-finale.jpg": {
+    "name": "book-runway-leandro-castro-finale",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "width": 2400,
+    "height": 1600
+  },
+  "/img/book/runway-leandro-castro.jpg": {
+    "name": "book-runway-leandro-castro",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1800
+    ],
+    "width": 1800,
+    "height": 2400
+  },
+  "/img/book/studio-blazer-bag.jpg": {
+    "name": "book-studio-blazer-bag",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/studio-blazer-shorts.jpg": {
+    "name": "book-studio-blazer-shorts",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/studio-leather-front.jpg": {
+    "name": "book-studio-leather-front",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/studio-leather-pockets.jpg": {
+    "name": "book-studio-leather-pockets",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1660
+    ],
+    "width": 1660,
+    "height": 2400
+  },
+  "/img/book/studio-leather-profile.jpg": {
+    "name": "book-studio-leather-profile",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/studio-trench-chains.jpg": {
+    "name": "book-studio-trench-chains",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/studio-trench-kick.jpg": {
+    "name": "book-studio-trench-kick",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1889
+    ],
+    "width": 1889,
+    "height": 2400
+  },
+  "/img/book/studio-trench-motion.jpg": {
+    "name": "book-studio-trench-motion",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "/img/book/studio-trench-open.jpg": {
+    "name": "book-studio-trench-open",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
   }
 }

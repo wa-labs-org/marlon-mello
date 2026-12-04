@@ -5,6 +5,7 @@ import { Cursor } from './components/Cursor/Cursor'
 import { DiagonalLine } from './components/DiagonalLine/DiagonalLine'
 import { SectionIndex } from './components/SectionIndex/SectionIndex'
 import { Legal } from './components/Legal/Legal'
+import { Book } from './components/Book/Book'
 import { Home } from './sections/Home/Home'
 import { Highlights } from './sections/Highlights/Highlights'
 import { Timeline } from './sections/Timeline/Timeline'
@@ -29,6 +30,7 @@ export default function App() {
         {/* fixed chrome: after <main> so screen readers and Tab reach the content first */}
         <SectionIndex />
         <Legal />
+        <Book />
       </StageProvider>
     </SmoothScrollProvider>
   )

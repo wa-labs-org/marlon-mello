@@ -83,6 +83,25 @@ export interface HighlightFrame {
   bw?: boolean
 }
 
+/** A short runway clip (H.264, muted, in public/video). */
+export interface Film {
+  src: string
+  poster: string
+  /** Mono caption: show · event */
+  title: string
+  /** null = unknown (TODO) */
+  credit: string | null
+  width: number
+  height: number
+}
+
+/** One tile of the full book (gallery overlay). */
+export interface BookItem {
+  photo: Photo
+  /** Mono caption under the tile and in the viewer */
+  caption: string
+}
+
 export interface Site {
   /** Small caption. The name is never typed: use the SVG wordmark. */
   tagline: string
@@ -129,6 +148,19 @@ export interface Site {
     bottomLeft: string
     /** Screen-reader label of the progress bar */
     ariaLabel: string
+  }
+  /** Full book: gallery overlay, opened by any link to #book */
+  book: {
+    /** Link label (Home nav, Highlights intro) */
+    open: string
+    title: string
+    close: string
+    filters: { all: string; runway: string; editorial: string; backstage: string; film: string }
+    /** Viewer buttons (screen readers) */
+    prev: string
+    next: string
+    items: BookItem[]
+    films: Film[]
   }
   /** Scroll passage Timeline → Bio (decorative, aria-hidden) */
   portal: {
@@ -210,8 +242,8 @@ const photos = {
   work03: {
     src: '/img/work-03.jpg',
     alt: 'Runway look with a cropped black jacket',
-    credit: null, // TODO: credit — Casa de Criadores · Dayony Moura (Marcelo Soubhia / @agfotosite) may be one of these; confirm which file
-    kind: 'runway', // REVIEW: kind
+    credit: null, // TODO: credit (À La Garçonne, SPFW: the show's name is on the screen behind)
+    kind: 'runway',
     width: 770,
     height: 1024,
   },
@@ -257,6 +289,59 @@ const photos = {
   },
 } satisfies Record<string, Photo>
 
+/* ---------- full book (photos/book → npm run images; keys /img/book/<file>) ---------- */
+const SOUBHIA = 'Marcelo Soubhia / @agfotosite' // from the file descriptions in Marlon's Drive
+const bp = (file: string, kind: PhotoKind, alt: string, width: number, height: number, credit: string | null = null): Photo => ({
+  src: `/img/book/${file}.jpg`,
+  alt,
+  credit,
+  kind,
+  width,
+  height,
+})
+
+// Captions and alts written by the AI from the photos: REVIEW all. Show names and events are facts.
+const bookItems: BookItem[] = [
+  { photo: bp('runway-forca', 'runway', 'Marlon on the FORCA runway against an orange screen, in a black leather jacket and leather trousers', 1320, 2346), caption: 'FORCA · SPFW 2026' },
+  { photo: bp('studio-trench-chains', 'editorial', 'Studio, black leather trench over a white tank top, chains and a studded belt', 1600, 2400), caption: 'Studio · leather trench' }, // REVIEW
+  { photo: bp('portrait-knees', 'editorial', 'Bare-shouldered portrait, arms folded over the knees', 1600, 2400), caption: 'Portrait' }, // REVIEW
+  { photo: bp('runway-leandro-castro', 'runway', 'Runway, an oversized grey coat with pink print over a plaid look', 1800, 2400, SOUBHIA), caption: 'Leandro Castro · Casa de Criadores 58' },
+  { photo: bp('backstage-bw-closeup', 'backstage', 'Black and white backstage close-up, spiked hair and smudged eyeliner', 1600, 2400), caption: 'Backstage' }, // REVIEW
+  { photo: bp('editorial-wine-gloves', 'editorial', 'Grey suit and wine-red gloves, seated', 1024, 1536), caption: 'Tailoring · wine gloves' }, // REVIEW
+  { photo: bp('studio-leather-front', 'editorial', 'Studio, brown leather jacket, white tank top and jeans', 1600, 2400), caption: 'Studio · brown leather' }, // REVIEW
+  { photo: bp('runway-dayony-moura', 'runway', 'Runway, cropped black jacket with laced cuffs over a white shirt, black trousers and a cap', 1800, 2400, SOUBHIA), caption: 'Dayony Moura · Casa de Criadores 58' },
+  { photo: bp('editorial-forca-asphalt', 'editorial', 'Lying on cracked asphalt in black leather and tan boots', 1920, 2400), caption: 'FORCA · asphalt' }, // REVIEW
+  { photo: bp('backstage-bw-leather', 'backstage', 'Black and white backstage portrait, spiked hair, leather jacket', 1600, 2400), caption: 'Backstage' }, // REVIEW
+  { photo: bp('studio-trench-motion', 'editorial', 'Studio, black leather trench swinging open, sunglasses', 1600, 2400), caption: 'Studio · leather trench' }, // REVIEW
+  { photo: bp('portrait-knit', 'editorial', 'Portrait in an olive knit over a light blue shirt', 1600, 2400), caption: 'Portrait' }, // REVIEW
+  { photo: bp('runway-a-la-garconne', 'runway', 'Runway, plaid jacket with a black collar and matching trousers', 770, 1024), caption: 'À La Garçonne · SPFW 2026' },
+  { photo: bp('editorial-sweater', 'editorial', 'Black and white full-length portrait, dark V-neck sweater over a white shirt', 1066, 1600), caption: 'Classic · V-neck' }, // REVIEW
+  { photo: bp('backstage-trio-blue', 'backstage', 'Backstage with two other models against a blue wall, leather and fur', 2400, 1601), caption: 'Backstage' }, // REVIEW
+  { photo: bp('studio-blazer-bag', 'editorial', 'Studio, black blazer, shorts, white socks and loafers, a leather bag', 1600, 2400), caption: 'Studio · black blazer' }, // REVIEW
+  { photo: bp('editorial-blue-shirt', 'editorial', 'Close portrait in an open blue floral shirt and a tooth pendant', 640, 853), caption: 'Portrait · floral shirt' }, // REVIEW
+  { photo: bp('studio-leather-profile', 'editorial', 'Studio, brown leather jacket, three-quarter profile', 1600, 2400), caption: 'Studio · brown leather' }, // REVIEW
+  { photo: bp('runway-leandro-castro-finale', 'runway', 'Runway line-up of models, Marlon in the grey printed coat on the right', 2400, 1600, SOUBHIA), caption: 'Leandro Castro · Casa de Criadores 58' },
+  { photo: bp('backstage-bw-profile', 'backstage', 'Black and white profile, spiked hair', 1601, 2400), caption: 'Backstage' }, // REVIEW
+  { photo: bp('studio-trench-kick', 'editorial', 'Studio, black leather trench mid-kick', 1889, 2400), caption: 'Studio · leather trench' }, // REVIEW
+  { photo: bp('editorial-bw-hands', 'editorial', 'Black and white, hands in the hair, open printed shirt', 720, 891), caption: 'Black and white' }, // REVIEW
+  { photo: bp('portrait-shoulders', 'editorial', 'Close portrait, bare shoulders', 1066, 1600), caption: 'Portrait' }, // REVIEW
+  { photo: bp('studio-leather-pockets', 'editorial', 'Studio, brown leather jacket, hands in the pockets of wide jeans', 1660, 2400), caption: 'Studio · brown leather' }, // REVIEW
+  { photo: bp('backstage-a-la-garconne', 'backstage', 'Backstage in the plaid look, next to another model in a painted vest', 683, 1024), caption: 'À La Garçonne · backstage' },
+  { photo: bp('studio-trench-open', 'editorial', 'Studio, open leather trench over a tank top, printed trousers', 1600, 2400), caption: 'Studio · leather trench' }, // REVIEW
+  { photo: bp('editorial-bw-attitude', 'editorial', 'Black and white, open printed shirt, middle finger up', 640, 853), caption: 'Black and white' }, // REVIEW
+  { photo: bp('portrait-seated', 'editorial', 'Bare-shouldered portrait, seated, hand on the shoulder', 1600, 2400), caption: 'Portrait' }, // REVIEW
+  { photo: bp('backstage-trio-bw', 'backstage', 'Black and white backstage with two other models, leather and fur', 1601, 2400), caption: 'Backstage' }, // REVIEW
+  { photo: bp('studio-blazer-shorts', 'editorial', 'Studio, black blazer and shorts, glasses', 1600, 2400), caption: 'Studio · black blazer' }, // REVIEW
+]
+
+// Runway clips (encoded from the videos in Marlon's Drive; muted). SPFW clips carry the SPFW broadcast mark.
+const films: Film[] = [
+  { src: '/video/film-forca.mp4', poster: '/video/film-forca.jpg', title: 'FORCA · SPFW 2026', credit: null, width: 1280, height: 720 }, // TODO: credit (SPFW broadcast)
+  { src: '/video/film-a-la-garconne.mp4', poster: '/video/film-a-la-garconne.jpg', title: 'À La Garçonne · SPFW 2026', credit: null, width: 1080, height: 810 }, // TODO: credit (SPFW broadcast)
+  { src: '/video/film-leandro-castro.mp4', poster: '/video/film-leandro-castro.jpg', title: 'Leandro Castro · Casa de Criadores 58', credit: null, width: 1232, height: 828 }, // TODO: credit
+  { src: '/video/film-dayony-moura.mp4', poster: '/video/film-dayony-moura.jpg', title: 'Dayony Moura · Casa de Criadores 58', credit: null, width: 1156, height: 646 }, // TODO: credit
+]
+
 export const site: Site = {
   tagline: 'Model · São Paulo',
   base: 'São Paulo, Brazil',
@@ -298,7 +383,7 @@ export const site: Site = {
       year: 2026,
       kind: 'runway',
       shows: [
-        { designer: 'Dayony Moura' }, // TODO: confirm spelling
+        { designer: 'Dayony Moura' }, // spelling as in Marlon's Drive
         { designer: 'Leandro Castro' },
       ],
     },
@@ -318,6 +403,7 @@ export const site: Site = {
       { label: 'Highlights', to: '#highlights' },
       { label: 'Timeline', to: '#timeline' },
       { label: 'Bio', to: '#bio' },
+      { label: 'Book', to: '#book' },
     ],
     // REVIEW: wording (reference had placeholder text). No "campaign": none confirmed yet.
     meta: [
@@ -347,6 +433,17 @@ export const site: Site = {
     kicker: '03 · timeline',
     title: 'Timeline',
     sampleNote: 'sample content · entries to be confirmed with Marlon', // REVIEW
+  },
+
+  book: {
+    open: 'View full book', // REVIEW
+    title: 'Book',
+    close: 'Close',
+    filters: { all: 'All', runway: 'Runway', editorial: 'Editorial', backstage: 'Backstage', film: 'Film' },
+    prev: 'Previous',
+    next: 'Next',
+    items: bookItems,
+    films,
   },
 
   loader: {

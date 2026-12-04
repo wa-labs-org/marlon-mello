@@ -17,25 +17,32 @@ const PHOTOS = [
   'hero3.png', 'hero2.png', 'hero.jpg', 'work-01.jpg', 'work-02.jpg', 'work-03.jpg', 'work-04.jpg',
   'work-05.jpg', 'work-06.jpg', 'interlude.jpg', 'bed.jpg',
 ]
+/* the full book (gallery overlay): sources in photos/book (not deployed), keyed /img/book/<file> */
+const BOOK = path.join(ROOT, 'photos/book')
 /* candidate widths; the original width is the cap */
 const WIDTHS = [480, 800, 1200, 1600, 2400]
 
 async function photos() {
-  await fs.rm(OPT, { recursive: true, force: true })
+  // incremental: files already generated are kept (delete public/img/opt to rebuild everything)
   await fs.mkdir(OPT, { recursive: true })
+  const have = new Set(await fs.readdir(OPT))
   const manifest = {}
-  for (const file of PHOTOS) {
-    const src = path.join(PUB, 'img', file)
-    const name = path.parse(file).name
+  const bookFiles = (await fs.readdir(BOOK)).filter((f) => /\.jpe?g$/i.test(f)).sort()
+  const sources = [
+    ...PHOTOS.map((file) => ({ file, src: path.join(PUB, 'img', file), key: `/img/${file}`, name: path.parse(file).name })),
+    ...bookFiles.map((file) => ({ file, src: path.join(BOOK, file), key: `/img/book/${file}`, name: `book-${path.parse(file).name}` })),
+  ]
+  for (const { file, src, key, name } of sources) {
     const { width, height } = await sharp(src).metadata()
     const widths = [...new Set([...WIDTHS.filter((w) => w < width), Math.min(width, WIDTHS.at(-1))])]
     for (const w of widths) {
+      if (['avif', 'webp', 'jpg'].every((x) => have.has(`${name}-${w}.${x}`))) continue
       const base = sharp(src).resize({ width: w, withoutEnlargement: true })
       await base.clone().avif({ quality: 50, effort: 6 }).toFile(path.join(OPT, `${name}-${w}.avif`))
       await base.clone().webp({ quality: 72, effort: 6 }).toFile(path.join(OPT, `${name}-${w}.webp`))
       await base.clone().jpeg({ quality: 78, mozjpeg: true, progressive: true }).toFile(path.join(OPT, `${name}-${w}.jpg`))
     }
-    manifest[`/img/${file}`] = { name, widths, width, height }
+    manifest[key] = { name, widths, width, height }
     console.log(`${file} ${width}×${height} → ${widths.join(', ')}`)
   }
   await fs.writeFile(path.join(ROOT, 'src/content/images.json'), JSON.stringify(manifest, null, 2) + '\n')
