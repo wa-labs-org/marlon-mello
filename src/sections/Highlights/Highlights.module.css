@@ -1,0 +1,191 @@
+/* 02 · Highlights — values copied from marlon.css "HIGHLIGHTS: one horizontal reel". */
+.highlights {
+  position: relative;
+  background: var(--ink);
+}
+.pin {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.reel {
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  height: 100%;
+  padding: 0 var(--pad);
+  width: max-content;
+}
+
+/* first panel */
+.intro {
+  width: min(46vw, 620px);
+  flex: none;
+  padding-top: 6vh;
+}
+.kicker {
+  display: block;
+  margin-bottom: 4vh;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .55);
+}
+.sub {
+  margin-top: 4vh;
+  max-width: 430px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: rgba(239, 233, 225, .78);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* frames */
+.frame {
+  position: relative;
+  height: 62vh;
+  flex: none;
+  overflow: hidden;
+  background: #1a1716;
+}
+.wA { width: 44vw; }
+.wB { width: 30vw; }
+.wC { width: 24vw; }
+.frame img {
+  width: 112%;
+  height: 112%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 25%;
+  filter: contrast(1.04);
+  will-change: transform;
+}
+.bw img { filter: grayscale(1) contrast(1.06); }
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .38));
+  pointer-events: none;
+}
+.num {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  z-index: 2;
+  color: var(--blood);
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .14em;
+}
+.cap {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 2;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-10);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+}
+.credit { opacity: .7; }
+
+/* last panel: the stacked logo cut out of the photo */
+.knock {
+  position: relative;
+  width: 100vw;
+  height: 100%;
+  flex: none;
+  overflow: hidden;
+  margin-right: calc(-1 * var(--pad));
+}
+.knockBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 30%;
+  filter: grayscale(.85) contrast(1.06) brightness(.5);
+}
+.knockCenter {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.knockLogo {
+  width: min(56vw, 660px, 90vh);
+  height: auto;
+  aspect-ratio: 7028 / 6120;
+  margin-bottom: 8vh;
+  overflow: visible;
+}
+
+/* ribbon along the base */
+.ribbons {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 46px;
+  z-index: 3;
+  border-top: 1px solid var(--hair-paper);
+  border-bottom: 1px solid var(--hair-paper);
+  padding: 6px 0;
+  overflow: clip;
+  pointer-events: none;
+  background: rgba(14, 14, 14, .6);
+}
+.ribbon {
+  white-space: nowrap;
+  width: max-content;
+  will-change: transform;
+}
+.ribbon > span {
+  display: inline-block;
+  font-family: var(--anton);
+  text-transform: uppercase;
+  font-size: var(--fs-ribbon);
+  letter-spacing: .02em;
+  padding-right: 3vw;
+  line-height: 1.25;
+  color: var(--paper);
+}
+/* brand minimums: logo ≥ 120px wide (4:1 → 30px tall), crown ≥ 28px wide */
+.wm {
+  display: inline-block;
+  height: max(.86em, 30px);
+  width: auto;
+  max-width: none;
+  vertical-align: -.04em;
+}
+.cr {
+  display: inline-block;
+  height: max(.62em, 20px);
+  width: auto;
+  max-width: none;
+  vertical-align: baseline;
+  margin: 0 .35em;
+}
+
+@media (max-width: 760px) {
+  .intro { width: 82vw; }
+  .wA { width: 78vw; }
+  .wB { width: 64vw; }
+  .wC { width: 56vw; }
+}
+
+/* reduced motion: no pin, no scroll scenes; the reel scrolls natively sideways */
+@media (prefers-reduced-motion: reduce) {
+  .reel { width: auto; overflow-x: auto; overflow-y: hidden; }
+  .sub { opacity: 1; transform: none; }
+  .frame img { will-change: auto; }
+}

@@ -1,0 +1,39 @@
+/* Room titles (reference: marlon.css ".r-title"): solid row, then outline row.
+   Anton has no axes, so Text Pressure runs on Roboto Flex, condensed and heavy at rest. */
+.title {
+  line-height: .86;
+  user-select: none;
+}
+.row {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-top: .04em;
+}
+.rowInner {
+  display: inline-block;
+}
+.rise .rowInner {
+  transform: translateY(115%);
+}
+.ch {
+  display: inline-block;
+  font-family: var(--flex);
+  text-transform: uppercase;
+  font-size: var(--fs-title);
+  letter-spacing: 0;
+  line-height: .9;
+  color: var(--paper);
+  font-variation-settings: 'wght' 900, 'wdth' 40, 'slnt' 0, 'opsz' 144;
+}
+.outline {
+  padding-left: .9em;
+}
+.outline .ch {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise .rowInner { transform: none; }
+}

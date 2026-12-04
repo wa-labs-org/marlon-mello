@@ -6,6 +6,7 @@ import { DiagonalLine } from './components/DiagonalLine/DiagonalLine'
 import { SectionIndex } from './components/SectionIndex/SectionIndex'
 import { Legal } from './components/Legal/Legal'
 import { Home } from './sections/Home/Home'
+import { Highlights } from './sections/Highlights/Highlights'
 import styles from './App.module.css'
 
 export default function App() {
@@ -19,7 +20,7 @@ export default function App() {
         <SectionIndex />
         <main className={styles.stage}>
           <Home />
-          <section id="highlights" className={styles.room} aria-label="Highlights" />
+          <Highlights />
           <section id="timeline" className={styles.room} aria-label="Timeline" />
           <section id="portal" className={styles.room} aria-hidden="true" />
           <section id="bio" className={styles.room} aria-label="Bio">

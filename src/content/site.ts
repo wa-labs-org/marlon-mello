@@ -56,6 +56,18 @@ export interface Contact {
 /** A line of mono text; strong segments render in paper. */
 export type MetaLine = { text: string; strong?: boolean }[]
 
+export type FrameSize = 'a' | 'b' | 'c'
+
+export interface HighlightFrame {
+  photo: Photo
+  /** Mono caption, bottom-left */
+  caption: string
+  /** a = 44vw, b = 30vw, c = 24vw (78 / 64 / 56vw on phones) */
+  size: FrameSize
+  /** Render in black and white */
+  bw?: boolean
+}
+
 export interface Site {
   /** Small caption. The name is never typed: use the SVG wordmark. */
   tagline: string
@@ -75,6 +87,17 @@ export interface Site {
     nav: { label: string; to: string }[]
     /** Bottom-right corner, desktop only */
     meta: MetaLine[]
+  }
+  highlights: {
+    kicker: string
+    /** Row 1 solid, row 2 outline */
+    title: [string, string]
+    intro: string
+    frames: HighlightFrame[]
+    /** Last panel: darkened background + photo inside the stacked logo */
+    closing: Photo
+    /** Ribbon after the line wordmark, crowns in between */
+    ribbon: string[]
   }
   bio: {
     words: [string, string, string]
@@ -111,48 +134,64 @@ const photos = {
     alt: 'Marlon in a grey suit with wine-red gloves',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
+    width: 933,
+    height: 1400,
   },
   work02: {
     src: '/img/work-02.jpg',
     alt: 'Close portrait in a blue floral shirt',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
+    width: 640,
+    height: 853,
   },
   work03: {
     src: '/img/work-03.jpg',
     alt: 'Runway look with a cropped black jacket',
     credit: null, // TODO: credit — Casa de Criadores · Dayony Moura (Marcelo Soubhia / @agfotosite) may be one of these; confirm which file
     kind: 'runway', // REVIEW: kind
+    width: 770,
+    height: 1024,
   },
   work04: {
     src: '/img/work-04.jpg',
     alt: 'Black and white portrait, hands in the hair',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
+    width: 720,
+    height: 891,
   },
   work05: {
     src: '/img/work-05.jpg',
     alt: 'Black blazer, shorts and loafers',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
+    width: 933,
+    height: 1400,
   },
   work06: {
     src: '/img/work-06.jpg',
     alt: 'Backstage, spiked hair',
     credit: null, // TODO: credit
     kind: 'backstage', // REVIEW: kind
+    width: 828,
+    height: 1031,
   },
   interlude: {
     src: '/img/interlude.jpg',
     alt: 'Close portrait, bare shoulders',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
+    width: 933,
+    height: 1400,
   },
   sweater: {
     src: '/img/bed.jpg',
     alt: 'Black and white full-length portrait in a dark V-neck sweater over a white shirt and black trousers',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
+    width: 933,
+    height: 1400,
   },
 } satisfies Record<string, Photo>
 
@@ -217,6 +256,23 @@ export const site: Site = {
       [{ text: '1.93 m', strong: true }, { text: ' · season ' }, { text: '2026', strong: true }],
       [{ text: 'runway · editorial' }],
     ],
+  },
+
+  highlights: {
+    kicker: '02 · highlights',
+    title: ['Highlights', 'Selected'],
+    intro: 'From punk to tailoring. Runway and editorial, São Paulo, 2026.', // REVIEW
+    // punk and classic side by side (the classic looks are the counterpoint)
+    frames: [
+      { photo: photos.work01, caption: 'Tailoring · wine gloves', size: 'a' }, // REVIEW: caption
+      { photo: photos.runwayOrange, caption: 'Runway · leather', size: 'b' }, // REVIEW: caption
+      { photo: photos.work03, caption: 'Runway · cropped jacket', size: 'c' }, // REVIEW: caption
+      { photo: photos.work04, caption: 'Portrait · black and white', size: 'b', bw: true }, // REVIEW: caption
+      { photo: photos.sweater, caption: 'Classic · V-neck and shirt', size: 'a' }, // REVIEW: caption
+      { photo: photos.work06, caption: 'Backstage · spiked hair', size: 'c' }, // REVIEW: caption
+    ],
+    closing: photos.interlude,
+    ribbon: ['Model', 'São Paulo', 'Runway', 'Editorial'],
   },
 
   bio: {
