@@ -17,6 +17,7 @@ export interface Photo {
 }
 
 export interface Measurements {
+  /** Metric (cm), as Marlon gave them. Chest, waist and hips are in cm. */
   height: string
   chest: string
   waist: string
@@ -24,6 +25,8 @@ export interface Measurements {
   shoes: string
   hair: string
   eyes: string
+  /** US/UK equivalents, shown next to the metric values (conversions, rounded to the half inch) */
+  imperial: { height: string; chest: string; waist: string; hips: string }
 }
 
 export interface Show {
@@ -268,6 +271,8 @@ export const site: Site = {
     shoes: '43 BR',
     hair: 'Blond',
     eyes: 'Brown',
+    // 193 cm = 75.98 in · 92 cm = 36.2 in · 70 cm = 27.6 in. Shoes: BR sizes don't map exactly to EU/US (TODO: ask Marlon)
+    imperial: { height: '6\'4"', chest: '36"', waist: '27.5"', hips: '36"' },
   },
 
   contact: {

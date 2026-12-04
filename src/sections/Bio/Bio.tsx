@@ -32,14 +32,16 @@ const FACTS: { label: string; value: string; note?: string }[] = [
 ]
 
 /* measures scene: giant value + label, in this order */
-const MEASURES: [value: string, label: string][] = [
-  [m.height.replace(/\s*m$/, ''), 'height'],
-  [m.chest, 'chest'],
-  [m.waist, 'waist'],
-  [m.hips, 'hips'],
-  [m.shoes, 'shoes'],
-  [m.hair, 'hair'],
-  [m.eyes, 'eyes'],
+const im = m.imperial
+/* value · label · unit line under the value (metric first, then US/UK) */
+const MEASURES: [value: string, label: string, unit: string][] = [
+  [m.height.replace(/\s*m$/, ''), 'height', `m · ${im.height}`],
+  [m.chest, 'chest', `cm · ${im.chest}`],
+  [m.waist, 'waist', `cm · ${im.waist}`],
+  [m.hips, 'hips', `cm · ${im.hips}`],
+  [m.shoes, 'shoes', ''],
+  [m.hair, 'hair', ''],
+  [m.eyes, 'eyes', ''],
 ]
 const railPos = (i: number) => (i / (MEASURES.length - 1)) * 100
 const COUNT = MEASURES.length
@@ -49,11 +51,11 @@ const measureAt = (p: number) => Math.min(COUNT - 1, Math.floor(p * COUNT))
 const tickAt = (p: number) => `${(clamp01((p * COUNT - 0.5) / (COUNT - 1)) * 100).toFixed(2)}%`
 
 /* measures table (4 columns, 2 on phones) */
-const LEDGER: [string, string][] = [
-  ['Height', m.height],
-  ['Chest', m.chest],
-  ['Waist', m.waist],
-  ['Hips', m.hips],
+const LEDGER: [string, string, string?][] = [
+  ['Height', m.height, im.height],
+  ['Chest', `${m.chest} cm`, im.chest],
+  ['Waist', `${m.waist} cm`, im.waist],
+  ['Hips', `${m.hips} cm`, im.hips],
   ['Shoes', m.shoes],
   ['Hair', m.hair],
   ['Eyes', m.eyes],
@@ -275,7 +277,7 @@ export function Bio() {
     return () => ctx.revert()
   }, [])
 
-  const [value, label] = MEASURES[det]
+  const [value, label, unit] = MEASURES[det]
 
   return (
     <section ref={root} id="bio" className={styles.bio} aria-label="Bio">
@@ -328,6 +330,7 @@ export function Bio() {
           <div className={styles.mask}>
             <CountUp className={styles.measWord} value={value} play={labelOn} />
           </div>
+          {unit && labelOn && <span key={det} className={styles.measUnit}>{unit}</span>}
           {/* vertical rail between the TOP and BASE rules; the cursor (tick + reading) runs down it */}
           <div className={styles.measHud}>
             <div className={styles.rail}>
@@ -354,10 +357,13 @@ export function Bio() {
           <span className={styles.note}>{bio.contact.note}</span>
         </div>
         <dl className={styles.led}>
-          {LEDGER.map(([k, v]) => (
+          {LEDGER.map(([k, v, alt]) => (
             <div key={k} className={styles.ledRow}>
               <dt className={styles.ledK}>{k}</dt>
-              <dd className={styles.ledV}><CountUp value={v} /></dd>
+              <dd className={styles.ledV}>
+                <CountUp value={v} />
+                {alt && <small className={styles.ledAlt}>{alt}</small>}
+              </dd>
             </div>
           ))}
         </dl>

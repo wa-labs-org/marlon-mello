@@ -190,6 +190,21 @@
   text-transform: uppercase;
   transform: translateY(115%);
 }
+.measUnit {
+  /* metric unit + US/UK, centred just under the BASE rule */
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(76% + 16px);
+  translate: -50% 0;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-13);
+  font-weight: 500;
+  letter-spacing: .18em;
+  color: var(--blood);
+  white-space: nowrap;
+  animation: stamp .4s var(--ease);
+}
 .measHud {
   /* on the left, from the TOP rule to the BASE rule (same 24% insets), closing them like a bracket */
   position: absolute;
@@ -308,6 +323,15 @@
   font-family: var(--anton);
   font-size: clamp(18px, 2vw, 26px);
   letter-spacing: .02em;
+  text-align: right;
+}
+.ledAlt {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .12em;
+  color: rgba(14, 14, 14, .55);
 }
 
 /* big contact rows — same hover as the Timeline rows */
