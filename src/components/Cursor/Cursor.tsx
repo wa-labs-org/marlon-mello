@@ -71,7 +71,7 @@ export function Cursor() {
   return (
     <div ref={ref} className={`${styles.cursor} ${styles.isOut}`} aria-hidden="true">
       <svg className={styles.stud} viewBox="0 0 100 100"><polygon points={STUD} /></svg>
-      <svg className={styles.collar} viewBox="0 0 100 100"><polygon points={COLLAR} /></svg>
+      <svg className={styles.collar} viewBox="0 0 100 100"><polygon className={styles.edge} points={COLLAR} /><polygon points={COLLAR} /></svg>
     </div>
   )
 }

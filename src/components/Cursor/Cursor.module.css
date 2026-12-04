@@ -22,9 +22,11 @@
   transition: scale .45s var(--ease), opacity .3s var(--ease);
 }
 .stud { scale: .32; animation: spin 6s linear infinite; }
-.stud polygon { fill: var(--blood); }
+/* a peach edge keeps the cursor visible over the brand orange (the hero, filled buttons) */
+.stud polygon { fill: var(--blood); stroke: var(--peach); stroke-width: 3px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; paint-order: stroke; }
 .collar { scale: .4; opacity: 0; animation: spin 10s linear infinite reverse; }
-.collar polygon { fill: none; stroke: var(--blood); stroke-width: 2.6; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.collar polygon { fill: none; stroke: var(--blood); stroke-width: 2px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.collar .edge { stroke: var(--peach); stroke-width: 4px; }
 
 .isLink .stud { scale: .12; }
 .isLink .collar { scale: 1; opacity: 1; }

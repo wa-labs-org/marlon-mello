@@ -21,7 +21,7 @@ interface Props {
  * its trail come out jagged, like the studs Marlon likes.
  */
 const DURATION = 2.5 // s for a full mask to fade
-const RADIUS = 0.28 // of the −1..1 screen height (aspect corrected); the pen used 0.375, smaller on request
+const RADIUS = 0.31 // of the −1..1 screen height (aspect corrected); the pen used 0.375; 0.28 was a touch small
 const RIM = 3 // orange rim, CSS px
 const MASK_SCALE = 0.5 // mask resolution vs the canvas (linear filtering hides it)
 const IDLE_AFTER = DURATION + 0.5 // s with no pointer on the hero before the loop sleeps
