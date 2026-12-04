@@ -74,27 +74,50 @@ export function Highlights() {
         },
       })
 
-      // title rises from its mask, the paragraph lifts 20px
+      // ENTRY · intro: title rises from its mask, the paragraph lifts 20px (reverses when scrolling back above)
       const rise = gsap.timeline({ paused: true })
       rise
-        .fromTo(q('[data-pressure-row]'), { y: '115%' }, { y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.12 })
+        .fromTo(q(`.${styles.kicker}`), { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0)
+        .fromTo(q('[data-pressure-row]'), { y: '115%' }, { y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.12 }, 0)
         .fromTo(q(`.${styles.sub}`), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out' }, '-=0.6')
-      ScrollTrigger.create({ trigger: el, start: 'top 70%', once: true, onEnter: () => { rise.play() } })
+      // ENTRY · ribbon: wiped in from the left as the reel settles
+      const ribbonIn = gsap.fromTo(
+        q(`.${styles.ribbons}`),
+        { clipPath: 'inset(0% 100% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.inOut', paused: true },
+      )
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 70%',
+        onEnter: () => { rise.timeScale(1).play(); ribbonIn.timeScale(1).play() },
+        onLeaveBack: () => { rise.timeScale(1.6).reverse(); ribbonIn.timeScale(1.6).reverse() },
+      })
 
-      // frames: clip opens from the left, the photo drifts inside
+      // EXIT · intro: fades and falls behind as it leaves on the left
+      gsap.fromTo(
+        q(`.${styles.intro}`),
+        { opacity: 1, scale: 1 },
+        {
+          opacity: 0.1,
+          scale: 0.94,
+          transformOrigin: '0% 50%',
+          ease: 'power1.in',
+          immediateRender: false,
+          scrollTrigger: { trigger: q(`.${styles.intro}`)[0], containerAnimation: move, start: 'left left', end: 'right left', scrub: true },
+        },
+      )
+
       q(`.${styles.frame}`).forEach((f) => {
+        const img = f.querySelector('img')
+        const marks = f.querySelectorAll(`.${styles.num}, .${styles.cap}`)
+        // ENTRY · the clip opens from the right edge in, the photo settles from 1.25 inside, then num and caption
+        gsap.timeline({ scrollTrigger: { trigger: f, containerAnimation: move, start: 'left right', end: 'left 45%', scrub: 0.5 } })
+          .fromTo(f, { clipPath: 'inset(10% 0% 10% 55%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power3.out' })
+          .fromTo(img, { scale: 1.25 }, { scale: 1, ease: 'power3.out' }, 0)
+          .fromTo(marks, { opacity: 0, y: 12 }, { opacity: 1, y: 0, ease: 'power2.out', stagger: 0.1, duration: 0.4 }, 0.6)
+        // the photo drifts inside its frame all the way across
         gsap.fromTo(
-          f,
-          { clipPath: 'inset(0 0 0 28%)' },
-          {
-            clipPath: 'inset(0 0 0 0%)',
-            duration: 1,
-            ease: 'expo.out',
-            scrollTrigger: { trigger: f, containerAnimation: move, start: 'left 90%' },
-          },
-        )
-        gsap.fromTo(
-          f.querySelector('img'),
+          img,
           { x: 0, xPercent: -8 },
           {
             x: 0,
@@ -103,9 +126,22 @@ export function Highlights() {
             scrollTrigger: { trigger: f, containerAnimation: move, start: 'left right', end: 'right left', scrub: true },
           },
         )
+        // EXIT · as it leaves on the left it shrinks toward the edge and dims
+        gsap.fromTo(
+          f,
+          { scale: 1, opacity: 1 },
+          {
+            scale: 0.84,
+            opacity: 0.15,
+            transformOrigin: '0% 50%',
+            ease: 'power1.in',
+            immediateRender: false,
+            scrollTrigger: { trigger: f, containerAnimation: move, start: 'right 40%', end: 'right left', scrub: true },
+          },
+        )
       })
 
-      // the logo cut from the photo rises with a fade
+      // ENTRY · the logo cut from the photo rises with a fade (reverses if the reel goes back)
       gsap.fromTo(
         q(`.${styles.knockLogo}`),
         { y: 0, yPercent: 30, opacity: 0 },
@@ -115,9 +151,15 @@ export function Highlights() {
           opacity: 1,
           duration: 1.5,
           ease: 'expo.out',
-          scrollTrigger: { trigger: q(`.${styles.knock}`)[0], containerAnimation: move, start: 'left 70%' },
+          scrollTrigger: { trigger: q(`.${styles.knock}`)[0], containerAnimation: move, start: 'left 70%', toggleActions: 'play none none reverse' },
         },
       )
+
+      // EXIT · section leaves (after the pin): the logo lifts away, the photo darkens, the ribbon drops out
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'bottom 85%', end: 'bottom 15%', scrub: 0.5 } })
+        .fromTo(q(`.${styles.knockCenter}`), { y: 0, opacity: 1 }, { y: -120, opacity: 0, ease: 'power2.in', immediateRender: false })
+        .fromTo(q(`.${styles.knockBg}`), { opacity: 1 }, { opacity: 0.25, ease: 'none', immediateRender: false }, 0)
+        .fromTo(q(`.${styles.ribbons}`), { y: 0, opacity: 1 }, { y: 40, opacity: 0, ease: 'power2.in', immediateRender: false }, 0)
 
       // ribbon runs left, faster with Lenis' velocity
       const band = q(`.${styles.ribbon}`)[0]
