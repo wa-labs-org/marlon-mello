@@ -245,8 +245,9 @@
 }
 .k {
   display: inline-block;
-  font-size: var(--fs-mono-11);
-  color: rgba(239, 233, 225, .55);
+  font-size: var(--fs-mono-13);
+  font-weight: 500;
+  color: var(--blood);
   animation: stamp .4s var(--ease);
 }
 @keyframes stamp {
