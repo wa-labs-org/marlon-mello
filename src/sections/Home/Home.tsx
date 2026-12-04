@@ -23,6 +23,8 @@ export function Home() {
   const [canReveal] = useState(() => !prefersReducedMotion() && !isCoarsePointer())
   // MARLON / MELLO: the loader's blade entrance during the intro, reversed when Home is scrolled away
   const [logoOn, setLogoOn] = useState(prefersReducedMotion)
+  // the reveal turns on as the screen splits, not after the whole intro (~4 s later)
+  const [revealOn, setRevealOn] = useState(false)
 
   useLayoutEffect(() => {
     const el = root.current
@@ -62,6 +64,7 @@ export function Home() {
     registerIntro(() =>
       ctx.add(() => {
         const tl = gsap.timeline()
+        tl.add(() => setRevealOn(true), 0.3)
         tl.to(q(`.${styles.blur}`), { autoAlpha: 0, duration: 4, ease: 'none' })
         const draw = line.draw()
         if (draw) tl.add(draw, '<')
@@ -94,7 +97,7 @@ export function Home() {
       {canReveal && (
         <div className={styles.blurReveal}>
           <Suspense fallback={null}>
-            <RevealBlob src={photoUrl(reveal.src, 1600)} ratio={(reveal.width ?? 16) / (reveal.height ?? 9)} active={homeReady} />
+            <RevealBlob src={photoUrl(reveal.src, 1600)} ratio={(reveal.width ?? 16) / (reveal.height ?? 9)} active={revealOn || homeReady} />
           </Suspense>
         </div>
       )}

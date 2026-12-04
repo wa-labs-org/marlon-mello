@@ -7,7 +7,7 @@ interface Props {
   src: string
   /** its intrinsic ratio (width / height): placed like the hero, full height, centred */
   ratio: number
-  /** starts listening and drawing only when true (after the Home intro) */
+  /** starts listening and drawing only when true (from the start of the Home intro); the image loads before */
   active: boolean
 }
 
@@ -17,12 +17,32 @@ interface Props {
  * (dt / DURATION, at most 0.1) and a soft disc at the cursor adds 0.1. The image shows where the
  * mask is above 0.01 — that hard threshold over a soft, decaying field is what makes the blob.
  * Plain WebGL2 (no three.js): two ping-pong textures + one composite pass.
+ * Punk: the stamp is not a disc but a spiked star (SPIKES points, slowly turning), so the blob and
+ * its trail come out jagged, like the studs Marlon likes.
  */
 const DURATION = 2.5 // s for a full mask to fade
 const RADIUS = 0.28 // of the −1..1 screen height (aspect corrected); the pen used 0.375, smaller on request
 const RIM = 3 // orange rim, CSS px
 const MASK_SCALE = 0.5 // mask resolution vs the canvas (linear filtering hides it)
 const IDLE_AFTER = DURATION + 0.5 // s with no pointer on the hero before the loop sleeps
+const SPIKES = 9 // points of the star stamp
+const SPIN = 0.6 // rad/s the star turns (the trail gets jagged as it moves)
+
+/** The revealed photo, fetched once and early (low priority, so it never slows the hero). */
+const pics = new Map<string, Promise<HTMLImageElement>>()
+function preloadReveal(src: string) {
+  let p = pics.get(src)
+  if (!p) {
+    const pic = new Image()
+    pic.decoding = 'async'
+    pic.fetchPriority = 'low'
+    pic.src = src
+    p = pic.decode().then(() => pic)
+    p.catch(() => pics.delete(src))
+    pics.set(src, p)
+  }
+  return p
+}
 
 const VERT = `#version 300 es
 in vec2 p; out vec2 vUv;
@@ -31,11 +51,16 @@ void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`
 const MASK = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D prev; uniform float decay, aspect, radius, on; uniform vec2 pointer;
+uniform sampler2D prev; uniform float decay, aspect, radius, on, spin; uniform vec2 pointer;
+const float SPIKES = float(${SPIKES}), TAU = 6.2831853;
 void main(){
   float r = clamp(texture(prev, vUv).r - decay, 0., 1.);
   vec2 uv = (vUv - .5) * 2. * vec2(aspect, 1.);
-  float f = on * (1. - smoothstep(radius * .1, radius, distance(uv, pointer * vec2(aspect, 1.))));
+  vec2 v = uv - pointer * vec2(aspect, 1.);
+  // star: the reach swings between .62 (valleys) and 1.25 (tips) of the radius, tips sharpened by the power
+  float tri = 1. - abs(fract((atan(v.y, v.x) + spin) * SPIKES / TAU) * 2. - 1.);
+  float reach = radius * (.62 + .63 * pow(tri, 2.6));
+  float f = on * (1. - smoothstep(.1, 1., length(v) / reach));
   o = vec4(clamp(r + f * .1, 0., 1.), 0., 0., 1.);
 }`
 
@@ -93,6 +118,9 @@ function texture(gl: WebGL2RenderingContext, w: number, h: number, float: boolea
 export function RevealBlob({ src, ratio, active }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
 
+  // fetch the photo as soon as the component exists, not when the blob turns on
+  useEffect(() => { preloadReveal(src).catch(() => {}) }, [src])
+
   useEffect(() => {
     const cv = canvas.current
     if (!active || !cv) return
@@ -144,17 +172,16 @@ export function RevealBlob({ src, ratio, active }: Props) {
     // the revealed image
     const img = gl.createTexture()!
     let imgReady = false
-    const pic = new Image()
-    pic.decoding = 'async'
-    pic.onload = () => {
+    let alive = true
+    preloadReveal(src).then((pic) => {
+      if (!alive) return
       gl.bindTexture(gl.TEXTURE_2D, img)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
       imgReady = true
-    }
-    pic.src = src
+    }, () => { /* no photo: nothing is drawn */ })
 
     // pointer, in −1..1 of the canvas (far away when off the hero)
     const pointer = { x: 10, y: 10 }
@@ -175,6 +202,7 @@ export function RevealBlob({ src, ratio, active }: Props) {
     document.documentElement.addEventListener('pointerleave', leave)
 
     let running = false
+    let spin = 0
     let visible = true
     const frame = (_t: number, dtMs: number) => {
       const dt = Math.min(dtMs / 1000, 0.1)
@@ -191,6 +219,8 @@ export function RevealBlob({ src, ratio, active }: Props) {
       gl.uniform1f(maskProg.u('aspect'), cv.width / cv.height)
       gl.uniform1f(maskProg.u('radius'), RADIUS)
       gl.uniform1f(maskProg.u('on'), onHero ? 1 : 0)
+      spin += dt * SPIN
+      gl.uniform1f(maskProg.u('spin'), spin % 6.2831853)
       gl.uniform2f(maskProg.u('pointer'), pointer.x, pointer.y)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       cur = next
@@ -244,7 +274,7 @@ export function RevealBlob({ src, ratio, active }: Props) {
       ro.disconnect()
       window.removeEventListener('pointermove', move)
       document.documentElement.removeEventListener('pointerleave', leave)
-      pic.onload = null
+      alive = false
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
   }, [src, ratio, active])

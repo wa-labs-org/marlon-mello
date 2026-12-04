@@ -2,8 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import { gsap, isCoarsePointer, prefersReducedMotion, CURSOR_LINK_SELECTOR } from '../../lib/motion'
 import styles from './Cursor.module.css'
 
+/** n-point star in a 100×100 box, tips at `outer`, valleys at `inner` (first tip straight up). */
+function star(n: number, outer: number, inner: number) {
+  const pts: string[] = []
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? inner : outer
+    const a = (i * Math.PI) / n - Math.PI / 2
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`)
+  }
+  return pts.join(' ')
+}
+const STUD = star(8, 50, 20) // the dot: a punk stud
+const COLLAR = star(14, 49, 36) // over links: a spiked collar
+
 /**
- * Orange 8px dot, lerp 0.22 per tick. Ring (42px) over links, buttons and [data-cursor="link"].
+ * Orange spiked stud (14px), lerp 0.22 per tick, slowly turning. Over links, buttons and
+ * [data-cursor="link"] it opens into a spiked collar (44px).
  * Replaces the system cursor: `html.has-cursor` (global.css) hides it, set on the first mouse move so
  * the native one stays until ours is actually tracking. The dot hides when the mouse leaves the window.
  */
@@ -54,5 +68,10 @@ export function Cursor() {
   }, [enabled])
 
   if (!enabled) return null
-  return <div ref={ref} className={`${styles.cursor} ${styles.isOut}`} aria-hidden="true" />
+  return (
+    <div ref={ref} className={`${styles.cursor} ${styles.isOut}`} aria-hidden="true">
+      <svg className={styles.stud} viewBox="0 0 100 100"><polygon points={STUD} /></svg>
+      <svg className={styles.collar} viewBox="0 0 100 100"><polygon points={COLLAR} /></svg>
+    </div>
+  )
 }
