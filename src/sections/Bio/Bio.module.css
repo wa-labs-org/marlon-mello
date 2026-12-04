@@ -136,7 +136,7 @@
 }
 .w {
   display: inline-block;
-  opacity: .14;
+  opacity: .4; /* dim words: 3.4:1 on ink, the WCAG minimum for large bold text is 3:1 (22px+ bold) */
   transition: opacity .4s linear;
 }
 .w.on { opacity: 1; }
