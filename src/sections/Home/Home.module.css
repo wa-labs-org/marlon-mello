@@ -86,7 +86,7 @@
 .nav li { opacity: 0; }
 
 /* nav + social read as buttons at rest (no hover needed, touch included): hairline tag, orange arrow.
-   Hover / focus / press fill the tag with paper. Sizes are in lockup units (scaled .8 / .62 below). */
+   Hover / focus: the paper fill wipes in (styles/buttons.module.css → .wipe); press sinks. Sizes are in lockup units (scaled .8 / .62 below). */
 .nav a,
 .social a {
   position: relative;
@@ -100,20 +100,18 @@
   text-transform: uppercase;
   line-height: 1.4;
   color: var(--paper);
-  transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .15s var(--ease);
+  --wipe: var(--paper);
+  --wipe-ink: var(--ink);
 }
 .nav a { font-size: var(--nav-fs); letter-spacing: var(--nav-ls); }
 .social a { font-size: var(--social-fs); letter-spacing: var(--social-ls); }
-.arrow { color: var(--blood); font-style: normal; letter-spacing: 0; transition: color .25s var(--ease), transform .35s var(--ease); }
-.nav a:hover, .nav a:focus-visible,
-.social a:hover, .social a:focus-visible {
-  background: var(--paper);
-  border-color: var(--paper);
-  color: var(--ink);
+.arrow { color: var(--blood); font-style: normal; letter-spacing: 0; transition: color .45s var(--ease), transform .55s var(--ease); }
+@media (hover: hover) {
+  .nav a:hover .arrow { color: var(--ink); transform: translateY(3px); }
+  .social a:hover .arrow { color: var(--ink); transform: translate(3px, -3px); }
 }
-.nav a:hover .arrow, .nav a:focus-visible .arrow { color: var(--ink); transform: translateY(2px); }
-.social a:hover .arrow, .social a:focus-visible .arrow { color: var(--ink); transform: translate(2px, -2px); }
-.nav a:active, .social a:active { transform: scale(.96); }
+.nav a:focus-visible .arrow { color: var(--ink); transform: translateY(3px); }
+.social a:focus-visible .arrow { color: var(--ink); transform: translate(3px, -3px); }
 /* touch targets ≥ 44px on screen once scaled: invisible hit area around each tag */
 .nav a::after, .social a::after { content: ""; position: absolute; inset: calc(-1 * var(--hit)) -4px; }
 /* focus ring readable over the orange photo */

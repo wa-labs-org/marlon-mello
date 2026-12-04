@@ -60,11 +60,11 @@
   text-decoration: none;
   opacity: 0;
   transform: translateY(20px);
-  transition: border-color .3s var(--ease), background .3s var(--ease), color .3s var(--ease);
+  /* the fill: styles/buttons.module.css → .wipe (blood, ink text) */
 }
-.bookLink i { font-style: normal; color: var(--blood); transition: color .3s var(--ease); }
-.bookLink:hover, .bookLink:focus-visible { background: var(--blood); border-color: var(--blood); color: var(--ink); }
-.bookLink:hover i, .bookLink:focus-visible i { color: var(--ink); }
+.bookLink i { font-style: normal; color: var(--blood); transition: color .45s var(--ease), translate .55s var(--ease); }
+@media (hover: hover) { .bookLink:hover i { color: var(--ink); translate: 3px -3px; } }
+.bookLink:focus-visible i { color: var(--ink); translate: 3px -3px; }
 
 /* frames */
 .frame {

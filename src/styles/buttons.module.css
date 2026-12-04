@@ -1,0 +1,77 @@
+/*
+ * Shared button gestures: import btn from '…/styles/buttons.module.css' and add className={btn.wipe} or {btn.line}.
+ * The component's own module must not set `transition` on that element (it would replace these).
+ *
+ * .wipe  — the fill comes in from the left with a slanted leading edge (the blade of the logo, the
+ *          preloader's diagonal cut) and goes back the same way. Per button:
+ *          --wipe       fill colour (default --blood)
+ *          --wipe-ink   text colour once filled (default --ink)
+ *          Presses sink to .96 (the `scale` property: GSAP owns `transform` on some of these).
+ *          Hover only on devices that hover: a tap never leaves a fill stuck.
+ * .line  — small text links: a hairline draws under the text from the left.
+ */
+
+/* the wipe's leading edge, animatable (browsers without @property just switch, no motion) */
+/* in-out, so the blade is seen crossing the button (the brand ease-out fills it almost at once) */
+:root { --wipe-ease: cubic-bezier(.7, 0, .2, 1); }
+
+@property --wipe-x {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.wipe {
+  position: relative;
+  isolation: isolate;
+  transition:
+    color .3s linear .18s, /* swaps as the blade crosses the middle */
+    border-color .6s var(--wipe-ease),
+    scale .2s var(--ease);
+}
+.wipe::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--wipe, var(--blood));
+  pointer-events: none;
+  /* right edge at --wipe-x on top, 14px behind it at the bottom: a slanted blade */
+  --wipe-x: 0%;
+  clip-path: polygon(0 0, var(--wipe-x) 0, max(0px, calc(var(--wipe-x) - 14px)) 100%, 0 100%);
+  transition: --wipe-x .6s var(--wipe-ease);
+}
+@media (hover: hover) {
+  .wipe:hover { color: var(--wipe-ink, var(--ink)); border-color: var(--wipe, var(--blood)); }
+  .wipe:hover::before { --wipe-x: calc(100% + 14px); }
+}
+.wipe:focus-visible { color: var(--wipe-ink, var(--ink)); border-color: var(--wipe, var(--blood)); }
+.wipe:focus-visible::before { --wipe-x: calc(100% + 14px); }
+.wipe:active { scale: .96; transition-duration: .08s; }
+
+.line {
+  position: relative;
+  transition: color .3s var(--ease);
+}
+.line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform .45s var(--ease);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .line:hover::before { transform: scaleX(1); transform-origin: 0 50%; }
+}
+.line:focus-visible::before { transform: scaleX(1); transform-origin: 0 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe, .wipe::before, .line, .line::before { transition: none; }
+  .wipe:active { scale: none; }
+}

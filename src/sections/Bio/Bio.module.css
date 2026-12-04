@@ -355,7 +355,7 @@
   align-items: center;
   border-top: 1px solid var(--hair-ink);
   padding: 38px 0;
-  transition: padding-left .4s var(--ease);
+  transition: padding-left .55s var(--ease);
 }
 .row::before {
   content: "";
@@ -365,12 +365,18 @@
   height: 1px;
   width: 0;
   background: var(--blood);
-  transition: width .5s var(--ease);
+  transition: width .65s var(--ease);
 }
-.row:hover,
+@media (hover: hover) {
+  .row:hover { padding-left: 18px; }
+  .row:hover::before { width: 100%; }
+  .row:hover .go { color: var(--blood); }
+  .row:hover .go i { transform: translateX(8px); }
+}
 .row:focus-visible { padding-left: 18px; }
-.row:hover::before,
 .row:focus-visible::before { width: 100%; }
+/* touch: the press shows on the row itself (no hover to wait for) */
+.row:active { background: rgba(14, 14, 14, .04); }
 .row h3 {
   font-family: var(--anton);
   font-weight: 400;
@@ -395,15 +401,14 @@
   letter-spacing: .18em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: color .3s;
+  transition: color .45s var(--ease);
 }
 .go i {
   font-style: normal;
-  transition: transform .35s var(--ease);
+  transition: transform .55s var(--ease);
 }
-.row:hover .go,
 .row:focus-visible .go { color: var(--blood); }
-.row:hover .go i { transform: translateX(8px); }
+.row:focus-visible .go i { transform: translateX(8px); }
 
 .composite {
   display: inline-flex;
@@ -416,13 +421,13 @@
   font-size: var(--fs-mono-12);
   letter-spacing: .18em;
   text-transform: uppercase;
-  transition: background .3s, color .3s;
+  /* the fill: styles/buttons.module.css → .wipe (ink, paper text) */
+  --wipe: var(--ink);
+  --wipe-ink: var(--paper);
 }
-.composite i { font-style: normal; }
-.composite:hover {
-  background: var(--ink);
-  color: var(--paper);
-}
+.composite i { font-style: normal; transition: translate .55s var(--ease); }
+@media (hover: hover) { .composite:hover i { translate: 0 3px; } }
+.composite:focus-visible i { translate: 0 3px; }
 
 /* ---------- 4 · close ---------- */
 .endmark {

@@ -6,6 +6,7 @@ import { Photo } from '../Photo/Photo'
 import type { MasonryItem } from '../Masonry/Masonry'
 import { imageEntry, photoUrl, srcSet } from '../../lib/images'
 import styles from './Book.module.css'
+import btn from '../../styles/buttons.module.css'
 
 const { book } = site
 type Filter = keyof typeof book.filters
@@ -221,12 +222,12 @@ export function Book() {
           <h2 className={styles.title}>{book.title}</h2>
           <span className={styles.count}>{pad2(list.length)}</span>
         </div>
-        <button ref={closeBtn} type="button" className={styles.close} onClick={() => hide()}>
+        <button ref={closeBtn} type="button" className={`${styles.close} ${btn.wipe}`} onClick={() => hide()}>
           {book.close} <i aria-hidden="true">✕</i>
         </button>
         <div className={styles.filters} role="group" aria-label="Filter">
           {FILTERS.map((f) => (
-            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            <button key={f} type="button" className={btn.wipe} aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {book.filters[f]} <sup>{pad2(count(f))}</sup>
             </button>
           ))}
@@ -256,7 +257,7 @@ export function Book() {
         <div className={styles.viewer} role="dialog" aria-modal="true" aria-label={current.caption} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
           <div className={styles.vTop}>
             <span>{`${pad2(view + 1)} / ${pad2(list.length)}`}</span>
-            <button type="button" className={styles.close} onClick={() => setView(null)} autoFocus>
+            <button type="button" className={`${styles.close} ${btn.wipe}`} onClick={() => setView(null)} autoFocus>
               {book.close} <i aria-hidden="true">✕</i>
             </button>
           </div>
@@ -280,8 +281,8 @@ export function Book() {
               />
             )}
           </div>
-          <button type="button" className={`${styles.nav} ${styles.prev}`} onClick={() => step(-1)} aria-label={book.prev}>←</button>
-          <button type="button" className={`${styles.nav} ${styles.next}`} onClick={() => step(1)} aria-label={book.next}>→</button>
+          <button type="button" className={`${styles.nav} ${styles.prev} ${btn.wipe}`} onClick={() => step(-1)} aria-label={book.prev}>←</button>
+          <button type="button" className={`${styles.nav} ${styles.next} ${btn.wipe}`} onClick={() => step(1)} aria-label={book.next}>→</button>
           <p className={styles.vCap}>
             {current.caption}
             {credit(current) && <span> · {credit(current)}</span>}

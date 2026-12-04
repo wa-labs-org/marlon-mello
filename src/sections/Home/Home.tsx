@@ -6,6 +6,7 @@ import { Photo } from '../../components/Photo/Photo'
 import { BladeLogo } from '../../components/BladeLogo/BladeLogo'
 import { photoUrl } from '../../lib/images'
 import styles from './Home.module.css'
+import btn from '../../styles/buttons.module.css'
 
 // desktop with a mouse only: phones never download the WebGL reveal
 const RevealBlob = lazy(() => import('../../components/RevealBlob/RevealBlob').then((m) => ({ default: m.RevealBlob })))
@@ -118,7 +119,7 @@ export function Home() {
             <ul>
               {nav.map((n) => (
                 <li key={n.to}>
-                  <a href={n.to} data-to={n.to}>
+                  <a className={btn.wipe} href={n.to} data-to={n.to}>
                     {n.label}
                     <i className={styles.arrow} aria-hidden="true">{n.to === '#book' ? '↗' : '↓'}</i>
                   </a>
@@ -128,7 +129,7 @@ export function Home() {
           </nav>
           <ul className={styles.social}>
             <li>
-              <a href={site.contact.instagram.url} target="_blank" rel="noopener noreferrer">
+              <a className={btn.wipe} href={site.contact.instagram.url} target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                   <rect x="3" y="3" width="18" height="18" rx="5" />
                   <circle cx="12" cy="12" r="4.2" />
@@ -139,7 +140,7 @@ export function Home() {
               </a>
             </li>
             <li>
-              <a href="#contact" data-to="#contact">
+              <a className={btn.wipe} href="#contact" data-to="#contact">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                   <rect x="3" y="5" width="18" height="14" rx="1" />
                   <path d="M3.5 6l8.5 7 8.5-7" />

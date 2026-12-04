@@ -8,6 +8,7 @@ import { StrokeWord } from '../../components/StrokeWord/StrokeWord'
 import { Signature } from '../../components/Signature/Signature'
 import { BladeLogo } from '../../components/BladeLogo/BladeLogo'
 import styles from './Bio.module.css'
+import btn from '../../styles/buttons.module.css'
 
 const { bio, measurements: m, contact } = site
 const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1)
@@ -411,7 +412,7 @@ export function Bio() {
           })}
         </ul>
         {hasComposite && (
-          <a className={styles.composite} href={site.compositeHref} download>
+          <a className={`${styles.composite} ${btn.wipe}`} href={site.compositeHref} download>
             Download composite (PDF) <i aria-hidden="true">↓</i>
           </a>
         )}
