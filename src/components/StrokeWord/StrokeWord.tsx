@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { gsap, prefersReducedMotion } from '../../lib/motion'
+import { gsap, prefersReducedMotion, textDashScale } from '../../lib/motion'
 import styles from './StrokeWord.module.css'
 
 interface Props {
@@ -46,7 +46,7 @@ export function StrokeWord({ text, visible, className }: Props) {
     }
     const chars = t.querySelectorAll<SVGTSpanElement>('tspan')
     const size = parseFloat(getComputedStyle(t).fontSize) || 200
-    const dash = Math.max(size * 7, 200)
+    const dash = Math.max(size * 7, 200) * textDashScale()
     const ctx = gsap.context(() => {
       gsap.set(el, { autoAlpha: 1 })
       if (prefersReducedMotion()) {

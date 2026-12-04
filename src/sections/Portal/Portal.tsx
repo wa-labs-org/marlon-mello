@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { gsap, prefersReducedMotion } from '../../lib/motion'
+import { gsap, prefersReducedMotion, textDashScale } from '../../lib/motion'
 import { site } from '../../content/site'
 import crownSvg from '../../../public/brand/crown-ink.svg?raw'
 import styles from './Portal.module.css'
@@ -69,7 +69,7 @@ export function Portal() {
         r.setAttribute('x', String(w / 2))
         r.setAttribute('y', (top + i * step * fs).toFixed(1))
       })
-      svg.style.setProperty('--dash', `${(fs * DASH).toFixed(0)}px`)
+      svg.style.setProperty('--dash', `${(fs * DASH * textDashScale()).toFixed(0)}px`)
     }
     fit()
     const ro = new ResizeObserver(fit)
