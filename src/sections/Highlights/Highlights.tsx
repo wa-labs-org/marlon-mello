@@ -63,7 +63,18 @@ export function Highlights() {
       // the reel moves slower than the scroll (the reference ran 1:1, too fast on request)
       const PACE = 1.6
 
-      // the pinned horizontal reel
+      // after the reel ends, the last panel holds still for this much scroll (logo + signature are read here)
+      const HOLD = () => innerHeight * 0.7
+
+      // the pin lasts the reel + the hold; the reel itself moves only during the first part
+      ScrollTrigger.create({
+        trigger: pin,
+        start: 'top top',
+        end: () => '+=' + (dist() * PACE + HOLD()),
+        pin: true,
+        anticipatePin: 1, // no one-frame jump when the pin engages on fast touch scrolls
+        invalidateOnRefresh: true,
+      })
       const move = gsap.to(track, {
         x: () => -dist(),
         ease: 'none',
@@ -71,8 +82,6 @@ export function Highlights() {
           trigger: pin,
           start: 'top top',
           end: () => '+=' + dist() * PACE,
-          pin: true,
-          anticipatePin: 1, // no one-frame jump when the pin engages on fast touch scrolls
           scrub: 0.6,
           invalidateOnRefresh: true,
         },
@@ -162,7 +171,7 @@ export function Highlights() {
       ScrollTrigger.create({
         trigger: q(`.${styles.knock}`)[0],
         containerAnimation: move,
-        start: 'left 35%',
+        start: 'left 60%',
         onEnter: () => setSignOn(true),
         onLeaveBack: () => setSignOn(false),
       })
@@ -216,7 +225,7 @@ export function Highlights() {
             <div className={styles.knockCenter}>
               <div className={styles.knockMark}>
                 <KnockoutLogo src={photoUrl(closing.src, 933)} className={styles.knockLogo} />
-                <Signature draw={signOn} className={styles.knockSig} />
+                <Signature draw={signOn} className={styles.knockSig} duration={1.8} />
               </div>
             </div>
           </div>
