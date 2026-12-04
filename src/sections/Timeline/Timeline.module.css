@@ -1,0 +1,197 @@
+/* 03 · Timeline — values copied from marlon.css "TIMELINE: a detent rail beside hover rows". */
+.timeline {
+  position: relative;
+  background: var(--ink);
+}
+.tl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 4vw;
+  padding: 0 var(--pad);
+}
+
+/* left: sticky title, year and rail */
+.left {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.kicker {
+  display: block;
+  margin-bottom: 4vh;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .55);
+}
+.yearMask {
+  overflow: hidden;
+  line-height: .92;
+  margin-top: 3vh;
+}
+.yearRise {
+  display: block;
+  transform: translateY(115%);
+}
+.year {
+  display: block;
+  font-family: var(--anton);
+  font-size: var(--fs-year);
+  letter-spacing: .01em;
+  white-space: nowrap;
+  color: var(--paper);
+  animation: stampBig .5s var(--ease);
+}
+@keyframes stampBig {
+  0% { opacity: .2; transform: translateY(4%) skewY(-3deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+.hud {
+  margin-top: 4vh;
+  opacity: 0;
+}
+.rail {
+  position: relative;
+  width: min(300px, 30vw);
+  height: 1px;
+  background: var(--hair-paper);
+  margin-bottom: 14px;
+}
+.rail i {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 7px;
+  background: rgba(239, 233, 225, .4);
+}
+.tick {
+  position: absolute;
+  top: -6px;
+  width: 2px;
+  height: 13px;
+  background: var(--blood);
+  left: 0;
+  transition: left .5s var(--ease);
+}
+.read {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+}
+.n {
+  font-size: var(--fs-mono-13);
+  color: var(--paper);
+}
+.k {
+  display: inline-block;
+  font-size: var(--fs-mono-11);
+  color: rgba(239, 233, 225, .55);
+  animation: stamp .4s var(--ease);
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* right: the rows */
+.right {
+  padding: 50vh 0 40vh;
+}
+.sample {
+  margin-bottom: 22px;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-10);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .35);
+}
+.rows li:last-child .ev {
+  border-bottom: 1px solid var(--hair-paper);
+}
+.ev {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  gap: 2.4vw;
+  align-items: center;
+  border-top: 1px solid var(--hair-paper);
+  padding: 38px 0;
+  cursor: default;
+  transition: padding-left .4s var(--ease);
+}
+.ev::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 1px;
+  width: 0;
+  background: var(--blood);
+  transition: width .5s var(--ease);
+}
+.ev:hover { padding-left: 18px; }
+.ev:hover::before { width: 100%; }
+.idx {
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  color: rgba(239, 233, 225, .45);
+  letter-spacing: .14em;
+}
+.cur .idx { color: var(--blood); }
+.ev h3 {
+  font-family: var(--anton);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: var(--fs-h3);
+  letter-spacing: .01em;
+}
+.ev p {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: var(--fs-mono-11);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 225, .5);
+}
+.demo {
+  display: inline-block;
+  font-family: var(--anton);
+  text-transform: uppercase;
+  font-size: clamp(18px, 2.2vw, 28px);
+  color: rgba(239, 233, 225, .84);
+  white-space: nowrap;
+  text-align: right;
+  transition: color .3s;
+}
+.ev:hover .demo { color: var(--blood); }
+
+@media (max-width: 900px) {
+  .tl { grid-template-columns: 1fr; }
+  .left {
+    height: auto;
+    padding: 84px 0 18px;
+    background: var(--ink);
+    z-index: 2;
+  }
+  .year { font-size: 24vw; }
+  .right { padding: 6vh 0 30vh; }
+  .ev { grid-template-columns: 40px minmax(0, 1fr); }
+  .demo { grid-column: 2; justify-self: start; text-align: left; }
+}
+
+/* reduced motion: final state, no stamps */
+@media (prefers-reduced-motion: reduce) {
+  .yearRise { transform: none; }
+  .hud { opacity: 1; }
+  .year, .k { animation: none; }
+  .tick, .ev, .ev::before { transition: none; }
+}

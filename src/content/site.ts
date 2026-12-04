@@ -44,6 +44,18 @@ export interface Editorial {
   year: number
   credit: string
   photos: Photo[]
+  /** Placeholder until Marlon sends the real entry (shows the "sample content" note) */
+  todo?: boolean
+}
+
+/** One row of the Timeline, built from `work` and `editorials`. */
+export interface TimelineEntry {
+  year: number
+  /** Shown in the rail read-out and at the right of the row */
+  kind: string
+  title: string
+  detail: string
+  todo: boolean
 }
 
 export interface Contact {
@@ -98,6 +110,12 @@ export interface Site {
     closing: Photo
     /** Ribbon after the line wordmark, crowns in between */
     ribbon: string[]
+  }
+  timeline: {
+    kicker: string
+    title: string
+    /** Shown only while some entry is a TODO placeholder */
+    sampleNote: string
   }
   bio: {
     words: [string, string, string]
@@ -240,7 +258,10 @@ export const site: Site = {
     },
   ],
 
-  editorials: [], // TODO: editorials (title, year, credit, photos)
+  editorials: [
+    // TODO: real editorials (title, year, credit, photos). Placeholder, not a fact.
+    { title: 'Editorial · to be confirmed', year: 2026, credit: 'Credit to be confirmed', photos: [], todo: true },
+  ],
 
   photos: Object.values(photos),
 
@@ -275,6 +296,12 @@ export const site: Site = {
     ribbon: ['Model', 'São Paulo', 'Runway', 'Editorial'],
   },
 
+  timeline: {
+    kicker: '03 · timeline',
+    title: 'Timeline',
+    sampleNote: 'sample content · entries to be confirmed with Marlon', // REVIEW
+  },
+
   bio: {
     words: ['Restless', 'Ambitious', 'Warrior'],
     offDuty: ['Basketball', 'PC games'],
@@ -289,3 +316,25 @@ export const site: Site = {
 }
 
 export { photos }
+
+const KIND_LABEL = { runway: 'Runway', editorial: 'Editorial' } as const
+
+/** Timeline rows, newest first: every runway show of every season, then the editorials. */
+export const timelineEntries: TimelineEntry[] = [
+  ...site.work.flatMap((season) =>
+    season.shows.map((show) => ({
+      year: season.year,
+      kind: KIND_LABEL[season.kind],
+      title: show.designer,
+      detail: `${season.event} · ${season.year}`,
+      todo: false,
+    })),
+  ),
+  ...site.editorials.map((e) => ({
+    year: e.year,
+    kind: KIND_LABEL.editorial,
+    title: e.title,
+    detail: e.credit,
+    todo: !!e.todo,
+  })),
+].sort((a, b) => b.year - a.year)
