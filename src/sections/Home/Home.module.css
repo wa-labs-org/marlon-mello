@@ -76,12 +76,10 @@
 
 .name { font-size: inherit; margin: 0; }
 .half { position: absolute; overflow: hidden; display: block; }
-.half img { height: 100%; width: auto; display: block; max-width: none; }
+.half svg { height: 100%; width: auto; }
 .marlon { left: 0; top: var(--marlon-top); width: 400px; height: var(--marlon-h); clip-path: polygon(0 0, 100% 0, calc(100% - 44px) 100%, 0 100%); }
 .mello { left: 106px; top: var(--mello-top); width: 360px; height: var(--mello-h); clip-path: polygon(44px 0, 100% 0, 100% 100%, 0 100%); }
-.mello img { margin-left: auto; }
-.marlon img { transform: translateX(112%); }
-.mello img { transform: translateX(-112%); }
+.mello svg { margin-left: auto; }
 
 .nav { position: absolute; left: 150px; top: var(--nav-top); white-space: nowrap; }
 .nav ul { display: flex; gap: 10px; }
@@ -200,6 +198,5 @@
   .blur { opacity: 0; }
   .crown, .nav li { opacity: 1; }
   .cross { opacity: .9; }
-  .marlon img, .mello img { transform: none; }
   .social li { opacity: 1; transform: none; }
 }

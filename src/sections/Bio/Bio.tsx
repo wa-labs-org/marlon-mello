@@ -6,6 +6,7 @@ import { Photo } from '../../components/Photo/Photo'
 import { CountUp } from '../../components/CountUp/CountUp'
 import { StrokeWord } from '../../components/StrokeWord/StrokeWord'
 import { Signature } from '../../components/Signature/Signature'
+import { BladeLogo } from '../../components/BladeLogo/BladeLogo'
 import styles from './Bio.module.css'
 
 const { bio, measurements: m, contact } = site
@@ -93,6 +94,9 @@ export function Bio() {
   const [labelOn, setLabelOn] = useState(false)
   // the closing signature writes itself as the page ends (reduced motion: whole from the start)
   const [signOn, setSignOn] = useState(prefersReducedMotion)
+  // the two wordmarks: the loader's blade entrance; reversed on the way out
+  const [openLogoOn, setOpenLogoOn] = useState(prefersReducedMotion)
+  const [footLogoOn, setFootLogoOn] = useState(prefersReducedMotion)
   const hasComposite = useFileExists(site.compositeHref)
 
   useLayoutEffect(() => {
@@ -128,15 +132,21 @@ export function Bio() {
       // (reverses when scrolling back above, plays again on the way down)
       const rise = gsap.timeline({ paused: true })
       rise
-        .fromTo(q(`.${styles.logoRow} > span`), { y: '115%' }, { y: 0, duration: 1.1, ease: 'expo.out' })
         .fromTo(q(`.${styles.photo} img`), { clipPath: 'inset(0 0 0 28%)', scale: 1.12 }, { clipPath: 'inset(0 0 0 0%)', scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
         .fromTo(q(`.${styles.kicker}, .${styles.aside}`), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, 0.2)
       // trigger on the whole opening: on phones the photo sits above the text and must open as it enters
       ScrollTrigger.create({
         trigger: open,
         start: 'top 70%',
-        onEnter: () => { rise.timeScale(1).play() },
-        onLeaveBack: () => { rise.timeScale(1.6).reverse() },
+        onEnter: () => { rise.timeScale(1).play(); setOpenLogoOn(true) },
+        onLeaveBack: () => { rise.timeScale(1.6).reverse(); setOpenLogoOn(false) },
+      })
+      // EXIT · the wordmark sinks back into its blades as it nears the top; rises again coming back
+      ScrollTrigger.create({
+        trigger: q(`.${styles.logo}`)[0],
+        start: 'center 25%',
+        onEnter: () => setOpenLogoOn(false),
+        onLeaveBack: () => setOpenLogoOn(true),
       })
 
       // ENTRY · fact rows rise from below as they come up the screen, the hairline draws left → right;
@@ -253,11 +263,13 @@ export function Bio() {
         { y: 0, yPercent: 16 },
         { y: 0, yPercent: -6, ease: 'none', scrollTrigger: { trigger: credits, start: 'top bottom', end: 'bottom bottom', scrub: true } },
       )
-      gsap.fromTo(
-        q(`.${styles.footLogo}`),
-        { clipPath: 'inset(0 100% 0 0)' },
-        { clipPath: 'inset(0 0% 0 0)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: credits, start: 'top 75%' } },
-      )
+      // ENTRY · the line wordmark rises letter by letter through its blades (sinks back if scrolled away up)
+      ScrollTrigger.create({
+        trigger: credits,
+        start: 'top 75%',
+        onEnter: () => setFootLogoOn(true),
+        onLeaveBack: () => setFootLogoOn(false),
+      })
     }, el)
 
     return () => ctx.revert()
@@ -277,9 +289,7 @@ export function Bio() {
             <span className={styles.kicker}>{bio.kicker}</span>
             <h2 className={styles.logo} aria-label="Marlon Mello">
               <span className={styles.logoRow}>
-                <span>
-                  <img src="/brand/wordmark-light.svg" alt="" width={1757} height={1530} loading="lazy" />
-                </span>
+                <BladeLogo variant="stacked" shown={openLogoOn} />
               </span>
             </h2>
             <span className={styles.aside}>{bio.aside}</span>
@@ -388,7 +398,7 @@ export function Bio() {
         </span>
         <span className={styles.cross} aria-hidden="true" />
         <div className={styles.tagline}>{site.tagline}</div>
-        <img className={styles.footLogo} src="/brand/wordmark-line-light.svg" alt="Marlon Mello" width={12971} height={3240} loading="lazy" />
+        <BladeLogo variant="line" shown={footLogoOn} label="Marlon Mello" className={styles.footLogo} duration={1.8} />
         {/* the signature writes itself, stroke by stroke (brand rule: here, at the close) */}
         <Signature draw={signOn} className={styles.sig} duration={2} />
         <div className={styles.legal}>

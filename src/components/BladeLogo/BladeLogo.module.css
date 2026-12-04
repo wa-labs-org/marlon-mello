@@ -1,0 +1,14 @@
+/* size from the parent (width or height); the ratio is set inline per variant */
+.logo {
+  display: block;
+  overflow: visible;
+  max-width: none;
+}
+/* same drawing as the brand SVGs: paper fill + 40-unit paper outline */
+.glyph {
+  fill: var(--paper);
+  stroke: var(--paper);
+  stroke-width: 40;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 3;
+}

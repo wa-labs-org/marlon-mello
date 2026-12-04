@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
-import { KnockoutLogo } from '../../components/KnockoutLogo/KnockoutLogo'
+import { BladeLogo } from '../../components/BladeLogo/BladeLogo'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
 import { Signature } from '../../components/Signature/Signature'
@@ -47,6 +47,8 @@ export function Highlights() {
   // the signature writes itself under the logo of the last panel
   // (reduced motion: shown whole from the start, Signature skips the writing)
   const [signOn, setSignOn] = useState(prefersReducedMotion)
+  // the knockout logo: the loader's blade entrance, reversed as the section leaves
+  const [knockOn, setKnockOn] = useState(prefersReducedMotion)
   useEffect(() => {
     lenisRef.current = lenis
   }, [lenis])
@@ -154,19 +156,14 @@ export function Highlights() {
         )
       })
 
-      // ENTRY · the logo cut from the photo rises with a fade (reverses if the reel goes back)
-      gsap.fromTo(
-        q(`.${styles.knockLogo}`),
-        { y: 0, yPercent: 30, opacity: 0 },
-        {
-          y: 0,
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.5,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: q(`.${styles.knock}`)[0], containerAnimation: move, start: 'left 70%', toggleActions: 'play none none reverse' },
-        },
-      )
+      // ENTRY · the logo cut from the photo rises letter by letter through its blades (reverses if the reel goes back)
+      ScrollTrigger.create({
+        trigger: q(`.${styles.knock}`)[0],
+        containerAnimation: move,
+        start: 'left 75%',
+        onEnter: () => setKnockOn(true),
+        onLeaveBack: () => setKnockOn(false),
+      })
       // ENTRY · then the signature writes itself (rubs out if the reel goes back)
       ScrollTrigger.create({
         trigger: q(`.${styles.knock}`)[0],
@@ -179,6 +176,14 @@ export function Highlights() {
       // EXIT · section leaves (after the pin): the logo lifts away, the photo darkens, the ribbon drops out
       // refreshPriority −1: measured after the pin, whatever order a refresh sorts them in (a resize while pinned
       // otherwise measures the section without its pin spacing and the exit shows as already done)
+      // EXIT · the logo sinks back into its blades (reverse of its entrance) as the section starts to leave
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'bottom 90%',
+        refreshPriority: -1,
+        onEnter: () => setKnockOn(false),
+        onLeaveBack: () => setKnockOn(true),
+      })
       gsap.timeline({ scrollTrigger: { trigger: el, start: 'bottom 85%', end: 'bottom 15%', scrub: 0.5, refreshPriority: -1 } })
         .fromTo(q(`.${styles.knockCenter}`), { y: 0, opacity: 1 }, { y: -120, opacity: 0, ease: 'power2.in', immediateRender: false })
         .fromTo(q(`.${styles.knockBg}`), { opacity: 1 }, { opacity: 0.25, ease: 'none', immediateRender: false }, 0)
@@ -226,7 +231,13 @@ export function Highlights() {
             <Photo photo={closing} sizes="100vw" className={styles.knockBg} decorative />
             <div className={styles.knockCenter}>
               <div className={styles.knockMark}>
-                <KnockoutLogo src={photoUrl(closing.src, 933)} className={styles.knockLogo} />
+                <BladeLogo
+                  variant="stacked"
+                  shown={knockOn}
+                  label="Marlon Mello"
+                  className={styles.knockLogo}
+                  photo={{ href: photoUrl(closing.src, 933), x: -200, y: -1672, width: 7028, height: 7344 }}
+                />
                 <Signature draw={signOn} className={styles.knockSig} duration={1.8} />
               </div>
             </div>

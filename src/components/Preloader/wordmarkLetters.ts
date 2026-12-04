@@ -1,5 +1,5 @@
-/* Stacked wordmark split per letter (generated from KnockoutLogo/wordmarkPaths.ts: subpaths grouped
-   by horizontal overlap, so counters stay in their letter). Coordinates are local to each word;
+/* Stacked wordmark split per letter (generated from wordmark-light.svg: subpaths grouped by
+   horizontal overlap, so counters stay in their letter). Also used by BladeLogo for every wordmark on the page. Coordinates are local to each word;
    apply the word's `transform`. viewBox -200 -1060 7028 6120, same as wordmark-light.svg. */
 export interface Letter { d: string; x0: number; x1: number; y0: number; y1: number }
 export interface Word { transform: string; letters: Letter[] }

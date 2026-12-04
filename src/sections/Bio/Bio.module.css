@@ -61,18 +61,9 @@
 }
 .logoRow {
   display: block;
-  overflow: hidden;
-  padding-top: .04em;
 }
-.logoRow > span {
-  /* block, not inline-block: the img's % width must resolve before the lazy SVG loads,
-     or it sits at its 120px minimum, grows to 560px on load and shifts every trigger below */
-  display: block;
-  transform: translateY(115%);
-}
-/* stacked wordmark: ≥ 120px wide (brand minimum) */
-.logoRow img {
-  display: block;
+/* stacked wordmark: ≥ 120px wide (brand minimum); inline SVG, so its size is known before anything loads */
+.logoRow svg {
   width: min(100%, 560px);
   min-width: 120px;
   height: auto;
@@ -478,7 +469,6 @@
 /* reduced motion: everything in its final state */
 @media (prefers-reduced-motion: reduce) {
   .photo img { clip-path: none; }
-  .logoRow > span { transform: none; }
   .w { opacity: 1; transition: none; }
   .w.hot { color: var(--blood); }
   .measWord { transform: none; }

@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { gsap, isCoarsePointer, prefersReducedMotion } from '../../lib/motion'
+import { gsap, ScrollTrigger, isCoarsePointer, prefersReducedMotion } from '../../lib/motion'
 import { useStage } from '../../hooks/useStage'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
 import { RevealBlob } from '../../components/RevealBlob/RevealBlob'
+import { BladeLogo } from '../../components/BladeLogo/BladeLogo'
 import { photoUrl } from '../../lib/images'
 import styles from './Home.module.css'
 
@@ -17,6 +18,8 @@ export function Home() {
   const { hero, reveal, nav, meta } = site.home
   // the cursor reveal: desktop with a mouse, with motion
   const [canReveal] = useState(() => !prefersReducedMotion() && !isCoarsePointer())
+  // MARLON / MELLO: the loader's blade entrance during the intro, reversed when Home is scrolled away
+  const [logoOn, setLogoOn] = useState(prefersReducedMotion)
 
   useLayoutEffect(() => {
     const el = root.current
@@ -30,6 +33,14 @@ export function Home() {
         opacity: 0.2,
         ease: 'none',
         scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
+      })
+      // EXIT · the name sinks back into its blades halfway out; rises again on the way back
+      ScrollTrigger.create({
+        trigger: el,
+        start: '45% top',
+        refreshPriority: -1,
+        onEnter: () => setLogoOn(false),
+        onLeaveBack: () => setLogoOn(true),
       })
       // EXIT · the photo comes closer and darkens, the corner lines lift away
       gsap.fromTo(
@@ -51,9 +62,9 @@ export function Home() {
         tl.to(q(`.${styles.blur}`), { autoAlpha: 0, duration: 4, ease: 'none' })
         const draw = line.draw()
         if (draw) tl.add(draw, '<')
-        tl.fromTo(q(`.${styles.marlon} img`), { x: 0, xPercent: 112 }, { x: 0, xPercent: 0, duration: 1.1, ease: 'expo.out' }, 1.4)
-          .fromTo(q(`.${styles.mello} img`), { x: 0, xPercent: -112 }, { x: 0, xPercent: 0, duration: 1.1, ease: 'expo.out' }, '<0.12')
-          .fromTo(q(`.${styles.crown}`), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, '-=0.6')
+        // MARLON / MELLO rise through their blades, like the loader's logo
+        tl.add(() => setLogoOn(true), 1.1)
+          .fromTo(q(`.${styles.crown}`), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 2.1)
           .fromTo(q(`.${styles.nav} li`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, stagger: 0.08 }, '-=0.4')
           .fromTo(q(`.${styles.social} li`), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, '<0.1')
           .to(q(`.${styles.cross}`), { opacity: 0.9, duration: 0.6 }, '<')
@@ -93,10 +104,10 @@ export function Home() {
           </span>
           <h1 className={styles.name}>
             <span className={`${styles.half} ${styles.marlon}`}>
-              <img src="/brand/marlon-light.svg" alt="Marlon Mello" width={361} height={150} />
+              <BladeLogo variant="marlon" shown={logoOn} label="Marlon Mello" duration={1.3} />
             </span>
             <span className={`${styles.half} ${styles.mello}`}>
-              <img src="/brand/mello-light.svg" alt="" width={316} height={160} />
+              <BladeLogo variant="mello" shown={logoOn} duration={1.2} delay={0.25} />
             </span>
           </h1>
           <nav className={styles.nav} aria-label="Main">
