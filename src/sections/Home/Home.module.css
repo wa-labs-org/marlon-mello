@@ -45,10 +45,21 @@
   --marlon-top: calc(var(--crown-h) + var(--gap-crown));
   --mello-top: calc(var(--marlon-top) + var(--marlon-h) + var(--gap-name));
   --nav-top: calc(var(--mello-top) + var(--mello-h) + 20px);
+  /* nav / social tags (desktop). The phone values sit in the 760px query. */
+  --nav-fs: var(--fs-mono-13);
+  --nav-ls: .2em;
+  --social-fs: var(--fs-mono-11);
+  --social-ls: .18em;
+  --tag-pad-y: 9px;
+  --tag-pad-x: 13px;
+  --tag-gap: 9px;
+  --icon: 15px;
+  --social-top: 52px; /* nav tag height + gap */
+  --hit: 2px;
   position: absolute;
   z-index: 7;
   width: 520px;
-  height: calc(var(--nav-top) + 78px);
+  height: calc(var(--nav-top) + var(--social-top) + 40px);
   top: 0;
   bottom: 0;
   right: 0;
@@ -70,41 +81,46 @@
 .mello img { transform: translateX(-112%); }
 
 .nav { position: absolute; left: 150px; top: var(--nav-top); white-space: nowrap; }
-.nav ul { display: flex; gap: 24px; }
+.nav ul { display: flex; gap: 10px; }
 .nav li { opacity: 0; }
-.nav a {
+
+/* nav + social read as buttons at rest (no hover needed, touch included): hairline tag, orange arrow.
+   Hover / focus / press fill the tag with paper. Sizes are in lockup units (scaled .8 / .62 below). */
+.nav a,
+.social a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tag-gap);
+  padding: var(--tag-pad-y) var(--tag-pad-x);
+  border: 1px solid rgba(239, 233, 225, .42);
+  background: rgba(14, 14, 14, .28);
   font-family: var(--mono);
-  font-size: var(--fs-mono-13);
-  letter-spacing: .22em;
   text-transform: uppercase;
-  display: block;
-  transition: opacity .2s;
+  line-height: 1.4;
+  color: var(--paper);
+  transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .15s var(--ease);
 }
-.nav a:hover { opacity: .5; }
-/* touch targets ≥ 44px after the phone scale (.62): invisible hit areas, in lockup units.
-   Nav reaches up, social reaches down; they meet halfway (nav-top + 22) without overlapping. */
-.nav a, .social a { position: relative; }
-.nav a::after, .social a::after { content: ""; position: absolute; }
-.nav a::after { left: -12px; right: -12px; top: -55px; bottom: -6px; }
-.social a::after { left: -9px; right: -9px; top: -6px; bottom: -55px; }
+.nav a { font-size: var(--nav-fs); letter-spacing: var(--nav-ls); }
+.social a { font-size: var(--social-fs); letter-spacing: var(--social-ls); }
+.arrow { color: var(--blood); font-style: normal; letter-spacing: 0; transition: color .25s var(--ease), transform .35s var(--ease); }
+.nav a:hover, .nav a:focus-visible,
+.social a:hover, .social a:focus-visible {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+.nav a:hover .arrow, .nav a:focus-visible .arrow { color: var(--ink); transform: translateY(2px); }
+.social a:hover .arrow, .social a:focus-visible .arrow { color: var(--ink); transform: translate(2px, -2px); }
+.nav a:active, .social a:active { transform: scale(.96); }
+/* touch targets ≥ 44px on screen once scaled: invisible hit area around each tag */
+.nav a::after, .social a::after { content: ""; position: absolute; inset: calc(-1 * var(--hit)) -4px; }
 /* focus ring readable over the orange photo */
 .home :focus-visible { outline-color: var(--paper); }
 
-.social { position: absolute; left: 150px; top: calc(var(--nav-top) + 44px); display: flex; gap: 18px; }
+.social { position: absolute; left: 150px; top: calc(var(--nav-top) + var(--social-top)); display: flex; gap: 10px; }
 .social li { opacity: 0; transform: translateY(20px); }
-.social a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: var(--fs-mono-10);
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: rgba(239, 233, 225, .75);
-  transition: color .25s;
-}
-.social a:hover, .social a:focus-visible { color: var(--blood); }
-.social svg { width: 16px; height: 16px; flex: none; }
+.social svg { width: var(--icon); height: var(--icon); flex: none; }
 
 .kicker {
   position: absolute;
@@ -140,7 +156,16 @@
 .meta b { color: var(--paper); font-weight: 500; }
 
 @media (max-width: 1024px) {
-  .lockup { left: 0; }
+  .lockup {
+    left: 0;
+    /* scaled .8 here: set ~1.25× so the tags read at desktop size */
+    --nav-fs: 16px;
+    --social-fs: 14px;
+    --icon: 18px;
+    --tag-pad-y: 11px;
+    --tag-pad-x: 15px;
+    --social-top: 60px;
+  }
   .lockupInner { transform: scale(.8); }
 }
 @media (max-width: 760px) {
@@ -149,14 +174,22 @@
   .lockupInner { transform: scale(.62); }
   .meta { display: none; }
   .tint { background: linear-gradient(180deg, rgba(14, 14, 14, .5) 0, rgba(14, 14, 14, .25) 40%, rgba(14, 14, 14, .7) 100%); }
-  /* the lockup is scaled to .62 here, so its text is set larger to read at ~12px / ~10.5px on screen
-     (13px nav and 10px social would land at 8px and 6px). Nav and social start under MELLO. */
-  .nav { left: 106px; }
-  .nav ul { gap: 20px; }
-  .nav a { font-size: 19px; letter-spacing: .16em; }
-  .social { left: 106px; top: calc(var(--nav-top) + 52px); gap: 26px; }
-  .social a { font-size: 17px; letter-spacing: .14em; gap: 10px; }
-  .social svg { width: 24px; height: 24px; }
+  /* the lockup is scaled to .62 here, so its text is set larger to read at ~12.5px / ~11px on screen
+     (13px nav and 10px social would land at 8px and 6px). Nav and social start under MARLON. */
+  .lockup {
+    --nav-fs: 20px;
+    --nav-ls: .1em;
+    --social-fs: 18px;
+    --social-ls: .1em;
+    --tag-pad-y: 13px;
+    --tag-pad-x: 14px;
+    --tag-gap: 10px;
+    --icon: 24px;
+    --social-top: 74px;
+    --hit: 9px;
+  }
+  .nav, .social { left: 0; }
+  .nav ul, .social { gap: 12px; }
 }
 
 /* reduced motion: final state, no intro */

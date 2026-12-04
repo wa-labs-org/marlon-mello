@@ -83,7 +83,10 @@ export function Home() {
             <ul>
               {nav.map((n) => (
                 <li key={n.to}>
-                  <a href={n.to} data-to={n.to}>{n.label}</a>
+                  <a href={n.to} data-to={n.to}>
+                    {n.label}
+                    <i className={styles.arrow} aria-hidden="true">↓</i>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -97,6 +100,7 @@ export function Home() {
                   <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
                 </svg>
                 Instagram
+                <i className={styles.arrow} aria-hidden="true">↗</i>
               </a>
             </li>
             <li>
@@ -106,6 +110,7 @@ export function Home() {
                   <path d="M3.5 6l8.5 7 8.5-7" />
                 </svg>
                 Contact
+                <i className={styles.arrow} aria-hidden="true">↓</i>
               </a>
             </li>
           </ul>
