@@ -149,6 +149,14 @@
   .lockupInner { transform: scale(.62); }
   .meta { display: none; }
   .tint { background: linear-gradient(180deg, rgba(14, 14, 14, .5) 0, rgba(14, 14, 14, .25) 40%, rgba(14, 14, 14, .7) 100%); }
+  /* the lockup is scaled to .62 here, so its text is set larger to read at ~12px / ~10.5px on screen
+     (13px nav and 10px social would land at 8px and 6px). Nav and social start under MELLO. */
+  .nav { left: 106px; }
+  .nav ul { gap: 20px; }
+  .nav a { font-size: 19px; letter-spacing: .16em; }
+  .social { left: 106px; top: calc(var(--nav-top) + 52px); gap: 26px; }
+  .social a { font-size: 17px; letter-spacing: .14em; gap: 10px; }
+  .social svg { width: 24px; height: 24px; }
 }
 
 /* reduced motion: final state, no intro */
