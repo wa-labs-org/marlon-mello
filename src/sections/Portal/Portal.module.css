@@ -43,15 +43,47 @@
   position: absolute;
   z-index: 3;
   left: 50%;
-  top: 42%;
+  top: 50%;
   transform: translate(-50%, -50%);
   color: var(--paper);
   opacity: 0;
-  font-family: var(--mono);
-  font-size: var(--fs-mono-12);
-  letter-spacing: .22em;
+  font-family: var(--anton);
+  font-size: clamp(20px, 4.4vw, 64px);
+  line-height: 1;
+  letter-spacing: .04em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+.dot {
+  font-style: normal;
+  color: var(--blood);
+  margin: 0 .4em;
+}
+
+/* the same words, giant, outline only, drawn letter by letter on scroll (after React Bits' Stroke Text) */
+.outline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+.outline text {
+  font-family: var(--anton);
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  fill: none;
+  stroke: rgba(239, 233, 225, .3);
+  stroke-width: 1.5px;
+  stroke-linejoin: miter;
+}
+.outline tspan {
+  stroke-dasharray: var(--dash, 1000px);
+  stroke-dashoffset: var(--dash, 1000px);
 }
 
 /* fragments rising at three depths */
@@ -81,5 +113,6 @@
   .stage { background: var(--ink); }
   .oWrap, .eyebrow { display: none; }
   .line { opacity: 1; }
+  .outline tspan { stroke-dasharray: none; stroke-dashoffset: 0; }
   .shard { will-change: auto; }
 }

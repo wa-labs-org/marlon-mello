@@ -4,6 +4,14 @@ import { site } from '../../content/site'
 import styles from './Portal.module.css'
 
 const { eyebrow, line } = site.portal
+/** the same words, stacked, for the giant outline behind the line */
+const WORDS = line.split(' · ')
+
+/* outline draw, scroll-driven: starts once the stage is ink, done just before Bio */
+const DRAW_FROM = 0.68
+const DRAW_TO = 0.97
+const DRAW_OVERLAP = 6 // how many letters draw at once
+const DASH = 7 // dash length in em: longer than any Anton outline
 
 /** The page flips to ink here; the O is gone by then. */
 const FLIP = 0.69
@@ -36,6 +44,35 @@ export function Portal() {
   const eyebrowEl = useRef<HTMLDivElement>(null)
   const lineEl = useRef<HTMLParagraphElement>(null)
   const shards = useRef<(HTMLSpanElement | null)[]>([])
+  const outline = useRef<SVGSVGElement>(null)
+
+  // the outline fills the stage: viewBox = its pixel size, font fitted to the widest word and to the height
+  useLayoutEffect(() => {
+    const svg = outline.current
+    if (!svg) return
+    const rows = [...svg.querySelectorAll<SVGTextElement>('text')]
+    const fit = () => {
+      const { width: w, height: h } = svg.getBoundingClientRect()
+      if (!w || !h) return
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`)
+      rows.forEach((r) => r.setAttribute('font-size', '100'))
+      const widest = Math.max(...rows.map((r) => r.getComputedTextLength()))
+      const step = 0.94 // line step in em (Anton caps, no leading)
+      const fs = Math.min((w * 0.9) / (widest / 100), (h * 0.86) / (rows.length * step))
+      const top = h / 2 - ((rows.length - 1) * step * fs) / 2
+      rows.forEach((r, i) => {
+        r.setAttribute('font-size', fs.toFixed(1))
+        r.setAttribute('x', String(w / 2))
+        r.setAttribute('y', (top + i * step * fs).toFixed(1))
+      })
+      svg.style.setProperty('--dash', `${(fs * DASH).toFixed(0)}px`)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(svg)
+    document.fonts?.ready.then(fit)
+    return () => ro.disconnect()
+  }, [])
 
   useLayoutEffect(() => {
     const el = root.current
@@ -43,6 +80,8 @@ export function Portal() {
     if (!el || !st || !ow || !og || !eb || !ln || prefersReducedMotion()) return // CSS: already ink, line visible
 
     const shardEls = shards.current.slice()
+    const chars = [...(outline.current?.querySelectorAll<SVGTSpanElement>('tspan') ?? [])]
+    const n = chars.length
     const prox = { p: 0 }
     const render = () => {
       const p = prox.p
@@ -59,6 +98,13 @@ export function Portal() {
       const lk = clamp01((p - 0.66) / 0.1)
       ln.style.opacity = String(lk)
       ln.style.transform = `translate(-50%,-50%) translateY(${((1 - lk) * 22).toFixed(2)}px)`
+
+      // outline: each letter draws in reading order as the page scrolls (and undraws going back)
+      const q = clamp01((p - DRAW_FROM) / (DRAW_TO - DRAW_FROM))
+      chars.forEach((c, i) => {
+        const e = clamp01((q * (n - 1 + DRAW_OVERLAP) - i) / DRAW_OVERLAP)
+        c.style.strokeDashoffset = `calc(var(--dash) * ${(1 - e).toFixed(4)})`
+      })
 
       const ip = clamp01((p - 0.4) / 0.6)
       shardEls.forEach((sh, i) => {
@@ -83,6 +129,7 @@ export function Portal() {
       for (const node of [st, ow, og, eb, ln]) node.removeAttribute('style')
       // shards keep their React left/top: clear only what the scene wrote
       shardEls.forEach((sh) => sh?.style.removeProperty('transform'))
+      chars.forEach((c) => c.style.removeProperty('stroke-dashoffset'))
     }
   }, [])
 
@@ -93,7 +140,21 @@ export function Portal() {
         <div ref={oWrap} className={styles.oWrap}>
           <span ref={oGlyph} className={styles.o}>O</span>
         </div>
-        <p ref={lineEl} className={styles.line}>{line}</p>
+        <svg ref={outline} className={styles.outline}>
+          {WORDS.map((w) => (
+            <text key={w} textAnchor="middle" dominantBaseline="central">
+              {Array.from(w).map((c, i) => <tspan key={i}>{c}</tspan>)}
+            </text>
+          ))}
+        </svg>
+        <p ref={lineEl} className={styles.line}>
+          {WORDS.map((w, i) => (
+            <span key={w}>
+              {i > 0 && <i className={styles.dot}>·</i>}
+              {w}
+            </span>
+          ))}
+        </p>
         <div className={styles.shards}>
           {SHARDS.map((s, i) => (
             <span
