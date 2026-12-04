@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from 'react'
 import { deferredContext, gsap, prefersReducedMotion, textDashScale } from '../../lib/motion'
 import { site } from '../../content/site'
 import crownSvg from '../../../public/brand/crown-ink.svg?raw'
-import { star } from '../../lib/star'
 import styles from './Portal.module.css'
 
 const { eyebrow, line } = site.portal
@@ -27,32 +26,25 @@ const toInk = gsap.utils.interpolate('#EFE9E1', '#0E0E0E') // --paper → --ink
 type Depth = 'deep' | 'mid' | 'near'
 /** How far each depth rises over the scene (vh) */
 const RISE: Record<Depth, number> = { deep: 85, mid: 130, near: 190 }
-/* fragments: positions copied from the reference; the glyphs are Marlon's (the reference had M and &):
-   his height, the crown, and punk studs and a spiked collar (the cursor's shapes) */
-type Glyph = 'height' | 'crown' | 'stud' | 'collar'
+/* fragments: the brand's crowns and the stacked logo, rising at three depths (the reference had M and &).
+   The logo only at mid/near depth: it never goes under the brand's 120px minimum (CSS). */
+type Glyph = 'crown' | 'logo'
 const SHARDS: { depth: Depth; left: string; top: string; glyph: Glyph }[] = [
-  { depth: 'deep', left: '12%', top: '70%', glyph: 'height' },
+  { depth: 'deep', left: '12%', top: '70%', glyph: 'crown' },
   { depth: 'mid', left: '64%', top: '85%', glyph: 'crown' },
-  { depth: 'near', left: '30%', top: '110%', glyph: 'stud' },
+  { depth: 'deep', left: '52%', top: '92%', glyph: 'crown' },
+  { depth: 'near', left: '26%', top: '110%', glyph: 'logo' },
   { depth: 'deep', left: '80%', top: '120%', glyph: 'crown' },
-  { depth: 'mid', left: '8%', top: '135%', glyph: 'collar' },
+  { depth: 'mid', left: '8%', top: '135%', glyph: 'crown' },
+  { depth: 'mid', left: '46%', top: '142%', glyph: 'logo' },
+  { depth: 'deep', left: '40%', top: '160%', glyph: 'crown' },
+  { depth: 'near', left: '4%', top: '205%', glyph: 'crown' },
 ]
-/** "1.93", from the measurements (the unit would be noise at this size) */
-const HEIGHT = site.measurements.height.replace(/\s*m$/i, '')
-const STUD = star(8, 50, 20)
-const COLLAR = star(16, 49, 38)
 
 function ShardGlyph({ glyph }: { glyph: Glyph }) {
-  switch (glyph) {
-    case 'crown':
-      return <img src="/brand/crown-light.svg" alt="" width={1040} height={740} loading="lazy" />
-    case 'stud':
-      return <svg className={styles.spikes} viewBox="0 0 100 100"><polygon points={STUD} /></svg>
-    case 'collar':
-      return <svg className={`${styles.spikes} ${styles.collar}`} viewBox="0 0 100 100"><polygon points={COLLAR} /></svg>
-    default:
-      return HEIGHT
-  }
+  return glyph === 'logo'
+    ? <img className={styles.logo} src="/brand/wordmark-light.svg" alt="" width={1757} height={1530} loading="lazy" />
+    : <img src="/brand/crown-light.svg" alt="" width={1040} height={740} loading="lazy" />
 }
 
 /**
