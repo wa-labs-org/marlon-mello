@@ -12,8 +12,22 @@ const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1)
 const pad2 = (n: number) => String(n).padStart(2, '0')
 const expoOut = gsap.parseEase('expo.out')
 
-/* the paragraph, split into words; every 9th lights orange (reference: i % 9 === 4) */
-const WORDS = bio.text.trim().split(/\s+/)
+/* the lead, split into words; *word* lights orange */
+const WORDS = bio.lead.trim().split(/\s+/).map((w) => {
+  const hot = /^\*.*\*[.,]?$/.test(w)
+  return { text: hot ? w.replace(/\*/g, '') : w, hot }
+})
+
+/* fact rows under the lead: the season's shows (from site.work, never retyped), then off duty and languages */
+const FACTS: { label: string; value: string; note?: string }[] = [
+  ...site.work.map((s) => ({
+    label: `${s.kind} · ${s.year}`,
+    value: s.shows.map((sh) => sh.designer).join(' · '),
+    note: s.event,
+  })),
+  { label: bio.factLabels.offDuty, value: bio.offDuty.join(' · ') },
+  { label: bio.factLabels.languages, value: site.languages.join(' · ') },
+]
 
 /* measures scene: giant value + label, in this order */
 const MEASURES: [value: string, label: string][] = [
@@ -105,13 +119,61 @@ export function Bio() {
         return // CSS holds every other final state
       }
 
-      // opening: photo clip opens, the logo rises from its mask
+      const open = q(`.${styles.open}`)[0]
+
+      // ENTRY · opening: photo clip opens, the logo rises from its mask, kicker and aside fade in
+      // (reverses when scrolling back above, plays again on the way down)
       const rise = gsap.timeline({ paused: true })
       rise
         .fromTo(q(`.${styles.logoRow} > span`), { y: '115%' }, { y: 0, duration: 1.1, ease: 'expo.out' })
-        .fromTo(q(`.${styles.photo} img`), { clipPath: 'inset(0 0 0 28%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1.2, ease: 'expo.out' }, 0)
+        .fromTo(q(`.${styles.photo} img`), { clipPath: 'inset(0 0 0 28%)', scale: 1.12 }, { clipPath: 'inset(0 0 0 0%)', scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
+        .fromTo(q(`.${styles.kicker}, .${styles.aside}`), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, 0.2)
       // trigger on the whole opening: on phones the photo sits above the text and must open as it enters
-      ScrollTrigger.create({ trigger: q(`.${styles.open}`)[0], start: 'top 70%', once: true, onEnter: () => { rise.play() } })
+      ScrollTrigger.create({
+        trigger: open,
+        start: 'top 70%',
+        onEnter: () => { rise.timeScale(1).play() },
+        onLeaveBack: () => { rise.timeScale(1.6).reverse() },
+      })
+
+      // ENTRY · fact rows rise from below as they come up the screen, the hairline draws left → right;
+      // EXIT · they lift and fade as they pass the top (entry on the <li>, exit on the row inside)
+      q(`.${styles.facts} > li`).forEach((li) => {
+        const row = li.querySelector(`.${styles.fact}`)
+        gsap.timeline({ scrollTrigger: { trigger: li, start: 'top bottom', end: 'top 75%', scrub: 0.5 } })
+          .fromTo(li, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: 'power3.out' })
+          .fromTo(li.querySelector(`.${styles.factLine}`), { scaleX: 0 }, { scaleX: 1, ease: 'power2.out' }, 0)
+        gsap.fromTo(
+          row,
+          { y: 0, autoAlpha: 1 },
+          { y: -40, autoAlpha: 0, ease: 'power2.in', immediateRender: false, scrollTrigger: { trigger: li, start: 'top 22%', end: 'bottom top', scrub: 0.5 } },
+        )
+      })
+
+      // EXIT · the lead lifts and dims as it passes the top
+      gsap.fromTo(
+        q(`.${styles.para}`),
+        { y: 0, opacity: 1 },
+        { y: -60, opacity: 0, ease: 'power2.in', immediateRender: false, scrollTrigger: { trigger: q(`.${styles.para}`)[0], start: 'bottom 35%', end: 'bottom top', scrub: 0.5 } },
+      )
+      // EXIT · the logo block lifts away first
+      gsap.fromTo(
+        q(`.${styles.textHead}`),
+        { y: 0, opacity: 1 },
+        { y: -50, opacity: 0, ease: 'power2.in', immediateRender: false, scrollTrigger: { trigger: q(`.${styles.textHead}`)[0], start: 'bottom 30%', end: 'bottom top', scrub: 0.5 } },
+      )
+      // EXIT · the photo closes toward the left and darkens as the opening ends (it is sticky until then)
+      gsap.fromTo(
+        q(`.${styles.photo}`),
+        { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 },
+        {
+          clipPath: 'inset(0% 100% 0% 0%)',
+          opacity: 0.4,
+          ease: 'power2.inOut',
+          immediateRender: false,
+          scrollTrigger: { trigger: open, start: 'bottom 90%', end: 'bottom 20%', scrub: 0.5 },
+        },
+      )
 
       // the paragraph lights word by word
       const words = q(`.${styles.w}`)
@@ -185,22 +247,38 @@ export function Bio() {
           <Photo photo={bio.photo} sizes="(max-width: 900px) 100vw, 45vw" />
         </div>
         <div className={styles.text}>
-          <span className={styles.kicker}>{bio.kicker}</span>
-          <h2 className={styles.logo} aria-label="Marlon Mello">
-            <span className={styles.logoRow}>
-              <span>
-                <img src="/brand/wordmark-light.svg" alt="" width={1757} height={1530} loading="lazy" />
+          <div className={styles.textHead}>
+            <span className={styles.kicker}>{bio.kicker}</span>
+            <h2 className={styles.logo} aria-label="Marlon Mello">
+              <span className={styles.logoRow}>
+                <span>
+                  <img src="/brand/wordmark-light.svg" alt="" width={1757} height={1530} loading="lazy" />
+                </span>
               </span>
-            </span>
-          </h2>
-          <span className={styles.aside}>{bio.aside}</span>
+            </h2>
+            <span className={styles.aside}>{bio.aside}</span>
+          </div>
           <p className={styles.para}>
             {WORDS.map((w, i) => (
               <span key={i}>
-                <span className={`${styles.w} ${i % 9 === 4 ? styles.hot : ''}`}>{w}</span>{' '}
+                <span className={`${styles.w} ${w.hot ? styles.hot : ''}`}>{w.text}</span>{' '}
               </span>
             ))}
           </p>
+          <ul className={styles.facts}>
+            {FACTS.map((f) => (
+              <li key={f.label}>
+                <span className={styles.factLine} aria-hidden="true" />
+                <div className={styles.fact}>
+                  <span className={styles.factK}>{f.label}</span>
+                  <span className={styles.factV}>
+                    {f.value}
+                    {f.note && <small>{f.note}</small>}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 

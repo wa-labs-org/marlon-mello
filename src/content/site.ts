@@ -140,8 +140,10 @@ export interface Site {
     photo: Photo
     /** Small mono line above the paragraph */
     aside: string
-    /** Lights up word by word on scroll */
-    text: string
+    /** Short opening line. Lights up word by word on scroll; *word* turns orange */
+    lead: string
+    /** Labels of the fact rows under the lead (the runway rows come from `work`) */
+    factLabels: { offDuty: string; languages: string }
     contact: {
       title: string
       note: string
@@ -351,8 +353,8 @@ export const site: Site = {
     photo: photos.sweater,
     aside: '/ São Paulo · available worldwide', // REVIEW
     // REVIEW: written by the AI from the brief only (no facts added). Replace with Marlon's own words.
-    text:
-      'Model based in São Paulo, Brazil. 1.93 m. Restless, ambitious, a warrior. From punk to tailoring, runway and editorial. In 2026 he walked São Paulo Fashion Week for FORCA and À La Garçonne, and Casa de Criadores for Dayony Moura and Leandro Castro. Off duty: basketball and PC games. Available worldwide.',
+    lead: 'Model based in São Paulo, Brazil. *Restless,* *ambitious,* a *warrior.* From *punk* to tailoring, runway and editorial.',
+    factLabels: { offDuty: 'Off duty', languages: 'Languages' },
     contact: {
       title: 'Measures · contact',
       note: 'São Paulo, Brazil · available worldwide · Portuguese, some English', // REVIEW
