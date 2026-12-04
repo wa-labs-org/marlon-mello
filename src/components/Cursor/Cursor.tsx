@@ -1,17 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, isCoarsePointer, prefersReducedMotion, CURSOR_LINK_SELECTOR } from '../../lib/motion'
+import { star } from '../../lib/star'
 import styles from './Cursor.module.css'
 
-/** n-point star in a 100×100 box, tips at `outer`, valleys at `inner` (first tip straight up). */
-function star(n: number, outer: number, inner: number) {
-  const pts: string[] = []
-  for (let i = 0; i < n * 2; i++) {
-    const r = i % 2 ? inner : outer
-    const a = (i * Math.PI) / n - Math.PI / 2
-    pts.push(`${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`)
-  }
-  return pts.join(' ')
-}
 const STUD = star(8, 50, 20) // the dot: a punk stud
 const COLLAR = star(14, 49, 36) // over links: a spiked collar
 
