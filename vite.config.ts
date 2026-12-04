@@ -25,7 +25,24 @@ function staticPreloader(): Plugin {
   }
 }
 
+/** The entry stylesheet stops blocking the first paint: the preloader (inline CSS above) covers the
+ *  page meanwhile, and main.tsx mounts React only once this sheet has loaded (data-app-css). */
+function asyncEntryCss(): Plugin {
+  return {
+    name: 'marlon-async-entry-css',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return html.replace(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/, (_, href) =>
+          `<link rel="stylesheet" crossorigin href="${href}" media="print" onload="this.media='all'" data-app-css>` +
+          `<noscript><link rel="stylesheet" href="${href}"></noscript>`)
+      },
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), staticPreloader()],
+  plugins: [react(), staticPreloader(), asyncEntryCss()],
 })

@@ -43,39 +43,55 @@ export function refreshAfterLoad() {
 }
 
 /*
- * Below-the-fold scenes are set up one per task instead of all inside React's commit: building
- * every ScrollTrigger at once was one ~500ms long task on a mid phone (Lighthouse TBT). Jobs run
- * in mount order (Highlights' pin first, so later triggers measure the page with its spacer), and
- * one refresh closes the queue so the triggers created before the pin re-measure.
+ * Below-the-fold scenes are set up one step per task instead of all inside React's commit: building
+ * every ScrollTrigger at once was one ~500ms long task on a mid phone (Lighthouse TBT). Steps run in
+ * mount order (Highlights' pin first, so later triggers measure the page with its spacer). A pin
+ * queues a full refresh by itself, which also re-measures the triggers made before it; only when no
+ * full refresh happened while the queue ran does it close with one.
  * The preloader covers the page meanwhile; with reduced motion the scenes bail out anyway.
  */
 const queue: (() => void)[] = []
 let pumping = false
+let refreshedSinceStart = false
+ScrollTrigger.addEventListener('refresh', () => { refreshedSinceStart = true })
 const pump = () => {
-  const job = queue.shift()
-  job?.()
+  queue.shift()?.()
   if (queue.length) setTimeout(pump, 0)
   else {
     pumping = false
-    if (job) refreshAfterLoad()
+    // after the next frame: a pin's queued refresh runs on requestAnimationFrame
+    requestAnimationFrame(() => setTimeout(() => {
+      if (!pumping && !refreshedSinceStart) refreshAfterLoad()
+    }, 0))
   }
 }
 
-/** gsap.context(), created in its own task. Returns the cleanup (safe before the job ran). */
-export function deferredContext(fn: gsap.ContextFunc, scope?: Element): { revert: () => void } {
+/**
+ * gsap.context() built in later tasks: the first step creates it, each further step is added to it
+ * in a task of its own (keep each step under ~50ms on a mid phone). Share values between steps through
+ * variables of the effect. Returns the cleanup (safe at any point of the queue).
+ */
+export function deferredContext(steps: gsap.ContextFunc | gsap.ContextFunc[], scope?: Element): { revert: () => void } {
   let ctx: gsap.Context | null = null
   let dead = false
-  const job = () => { if (!dead) ctx = gsap.context(fn, scope) }
-  queue.push(job)
+  const jobs = (Array.isArray(steps) ? steps : [steps]).map((step) => () => {
+    if (dead) return
+    if (ctx) ctx.add(step)
+    else ctx = gsap.context(step, scope)
+  })
+  queue.push(...jobs)
   if (!pumping) {
     pumping = true
+    refreshedSinceStart = false
     setTimeout(pump, 0)
   }
   return {
     revert: () => {
       dead = true
-      const i = queue.indexOf(job)
-      if (i >= 0) queue.splice(i, 1)
+      for (const job of jobs) {
+        const i = queue.indexOf(job)
+        if (i >= 0) queue.splice(i, 1)
+      }
       ctx?.revert()
     },
   }

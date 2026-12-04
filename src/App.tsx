@@ -1,17 +1,16 @@
+import { lazy, Suspense } from 'react'
 import { SmoothScrollProvider } from './providers/SmoothScrollProvider'
 import { StageProvider } from './providers/StageProvider'
 import { Preloader } from './components/Preloader/Preloader'
 import { Cursor } from './components/Cursor/Cursor'
 import { DiagonalLine } from './components/DiagonalLine/DiagonalLine'
-import { SectionIndex } from './components/SectionIndex/SectionIndex'
 import { Legal } from './components/Legal/Legal'
 import { Book } from './components/Book/Book'
 import { Home } from './sections/Home/Home'
-import { Highlights } from './sections/Highlights/Highlights'
-import { Timeline } from './sections/Timeline/Timeline'
-import { Portal } from './sections/Portal/Portal'
-import { Bio } from './sections/Bio/Bio'
 import styles from './App.module.css'
+
+// Highlights → Bio (+ the section index): a separate chunk, mounted after Home (see BelowFold.tsx)
+const BelowFold = lazy(() => import('./BelowFold'))
 
 export default function App() {
   return (
@@ -22,13 +21,11 @@ export default function App() {
         <DiagonalLine />
         <main className={styles.stage}>
           <Home />
-          <Highlights />
-          <Timeline />
-          <Portal />
-          <Bio />
+          <Suspense fallback={null}>
+            <BelowFold />
+          </Suspense>
         </main>
         {/* fixed chrome: after <main> so screen readers and Tab reach the content first */}
-        <SectionIndex />
         <Legal />
         <Book />
       </StageProvider>

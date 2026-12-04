@@ -44,7 +44,12 @@ Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
 
 **ScrollTriggers globais** usam `refreshPriority: -1` para recalcular depois do pin do Highlights.
 
-**Cenas abaixo da dobra** (Highlights, Timeline, Portal, Bio) usam `deferredContext()` (`src/lib/motion.ts`) no lugar de `gsap.context()`: cada uma é criada numa tarefa própria, em ordem de montagem (o pin do Highlights primeiro), e um refresh fecha a fila. Criar os ~100 triggers dentro do commit do React era uma tarefa única de ~500 ms no celular (Lighthouse TBT). Seção nova abaixo da dobra: use o mesmo.
+**Carregamento (Lighthouse mobile 95–98; antes 75–85).** Não desfaça sem medir:
+- O CSS de entrada não bloqueia a primeira pintura (`asyncEntryCss` no `vite.config.ts`): o preloader, com CSS inline, cobre a tela, e o `main.tsx` só monta o React depois que a folha carrega (`link[data-app-css]`). Tudo que o preloader usa do CSS principal precisa ter o mesmo valor no `preloader.css` (ex.: `--pad`), senão vira layout shift.
+- O primeiro render é `startTransition` (o React fatia o render).
+- Tudo abaixo da Home (Highlights → Bio, mais o SectionIndex, que precisa das seções no DOM) está em `src/BelowFold.tsx`, carregado com `React.lazy`: chunk e CSS próprios, montado depois da Home. O `RevealBlob` também é lazy (o celular nem baixa).
+- As cenas abaixo da dobra usam `deferredContext([etapa1, etapa2…], el)` (`src/lib/motion.ts`) no lugar de `gsap.context()`: cada etapa roda numa tarefa própria (≤ ~50 ms num celular médio), em ordem de montagem (o pin do Highlights primeiro). O refresh que o pin agenda re-mede tudo; só sem nenhum refresh durante a fila é que ela fecha com um. Highlights e Bio já estão em etapas. Seção nova abaixo da dobra: use o mesmo.
+- Fica em 96 a acessibilidade: o axe reprova o contraste das palavras apagadas do texto que acende na Bio (opacidade .14; passaria com ~.48). A frase inteira vai para leitor de tela numa cópia escondida (`.sr`), e as palavras animadas são `aria-hidden`.
 
 ## Quem é e pra que serve o site
 

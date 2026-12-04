@@ -125,6 +125,15 @@
   letter-spacing: .16em;
   color: rgba(239, 233, 225, .5);
 }
+/* the lead for screen readers (the visible words are aria-hidden) */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .w {
   display: inline-block;
   opacity: .14;

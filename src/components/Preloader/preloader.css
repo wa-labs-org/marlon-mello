@@ -7,6 +7,12 @@
   inset: 0;
   z-index: 80; /* over the page and the cursor; under the grain (90) */
   pointer-events: none;
+  /* same values as tokens.css: the main stylesheet loads after the first paint, and a different
+     fallback moved the counter and corners when it arrived (layout shift) */
+  --pad: 3.2vw;
+}
+@media (max-width: 1024px) {
+  #preloader { --pad: 22px; }
 }
 .pl-sheet {
   position: absolute;

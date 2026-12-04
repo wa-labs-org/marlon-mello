@@ -58,7 +58,47 @@ export function Highlights() {
     if (!el || prefersReducedMotion()) return // CSS holds the final state, no pin
     const q = gsap.utils.selector(el)
 
-    const ctx = deferredContext(() => {
+    // built in steps, one task each (see deferredContext): pin + reel, the frames two by two, then the logo and exit
+    let move: gsap.core.Tween
+    const frameStep = (frames: Element[]) => () => {
+      frames.forEach((f) => {
+        const img = f.querySelector('img')
+        const marks = f.querySelectorAll(`.${styles.num}, .${styles.cap}`)
+        // ENTRY · the clip opens from the right edge in, the photo settles from 1.25 inside, then num and caption
+        gsap.timeline({ scrollTrigger: { trigger: f, containerAnimation: move, start: 'left right', end: 'left 45%', scrub: 0.5 } })
+          .fromTo(f, { clipPath: 'inset(10% 0% 10% 55%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power3.out' })
+          .fromTo(img, { scale: 1.25 }, { scale: 1, ease: 'power3.out' }, 0)
+          .fromTo(marks, { opacity: 0, y: 12 }, { opacity: 1, y: 0, ease: 'power2.out', stagger: 0.1, duration: 0.4 }, 0.6)
+        // the photo drifts inside its frame all the way across
+        gsap.fromTo(
+          img,
+          { x: 0, xPercent: -8 },
+          {
+            x: 0,
+            xPercent: 0,
+            ease: 'none',
+            scrollTrigger: { trigger: f, containerAnimation: move, start: 'left right', end: 'right left', scrub: true },
+          },
+        )
+        // EXIT · as it leaves on the left it shrinks toward the edge and dims
+        gsap.fromTo(
+          f,
+          { scale: 1, opacity: 1 },
+          {
+            scale: 0.84,
+            opacity: 0.15,
+            transformOrigin: '0% 50%',
+            ease: 'power1.in',
+            immediateRender: false,
+            scrollTrigger: { trigger: f, containerAnimation: move, start: 'right 40%', end: 'right left', scrub: true },
+          },
+        )
+      })
+    }
+    const frames = q(`.${styles.frame}`)
+    const pairs = Array.from({ length: Math.ceil(frames.length / 2) }, (_, i) => frameStep(frames.slice(i * 2, i * 2 + 2)))
+
+    const reel = () => {
       const pin = q(`.${styles.pin}`)[0]
       const track = q(`.${styles.reel}`)[0]
       const dist = () => track.scrollWidth - innerWidth
@@ -77,7 +117,7 @@ export function Highlights() {
         anticipatePin: 1, // no one-frame jump when the pin engages on fast touch scrolls
         invalidateOnRefresh: true,
       })
-      const move = gsap.to(track, {
+      move = gsap.to(track, {
         x: () => -dist(),
         ease: 'none',
         scrollTrigger: {
@@ -122,41 +162,8 @@ export function Highlights() {
           scrollTrigger: { trigger: q(`.${styles.intro}`)[0], containerAnimation: move, start: 'left left', end: 'right left', scrub: true },
         },
       )
-
-      q(`.${styles.frame}`).forEach((f) => {
-        const img = f.querySelector('img')
-        const marks = f.querySelectorAll(`.${styles.num}, .${styles.cap}`)
-        // ENTRY · the clip opens from the right edge in, the photo settles from 1.25 inside, then num and caption
-        gsap.timeline({ scrollTrigger: { trigger: f, containerAnimation: move, start: 'left right', end: 'left 45%', scrub: 0.5 } })
-          .fromTo(f, { clipPath: 'inset(10% 0% 10% 55%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power3.out' })
-          .fromTo(img, { scale: 1.25 }, { scale: 1, ease: 'power3.out' }, 0)
-          .fromTo(marks, { opacity: 0, y: 12 }, { opacity: 1, y: 0, ease: 'power2.out', stagger: 0.1, duration: 0.4 }, 0.6)
-        // the photo drifts inside its frame all the way across
-        gsap.fromTo(
-          img,
-          { x: 0, xPercent: -8 },
-          {
-            x: 0,
-            xPercent: 0,
-            ease: 'none',
-            scrollTrigger: { trigger: f, containerAnimation: move, start: 'left right', end: 'right left', scrub: true },
-          },
-        )
-        // EXIT · as it leaves on the left it shrinks toward the edge and dims
-        gsap.fromTo(
-          f,
-          { scale: 1, opacity: 1 },
-          {
-            scale: 0.84,
-            opacity: 0.15,
-            transformOrigin: '0% 50%',
-            ease: 'power1.in',
-            immediateRender: false,
-            scrollTrigger: { trigger: f, containerAnimation: move, start: 'right 40%', end: 'right left', scrub: true },
-          },
-        )
-      })
-
+    }
+    const logoAndExit = () => {
       // ENTRY · the logo cut from the photo rises letter by letter through its blades (reverses if the reel goes back)
       ScrollTrigger.create({
         trigger: q(`.${styles.knock}`)[0],
@@ -202,7 +209,9 @@ export function Highlights() {
       }
       gsap.ticker.add(tick)
       return () => gsap.ticker.remove(tick)
-    }, el)
+    }
+
+    const ctx = deferredContext([reel, ...pairs, logoAndExit], el)
 
     return () => ctx.revert()
   }, [])

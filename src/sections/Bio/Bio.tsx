@@ -114,12 +114,13 @@ export function Bio() {
     const q = gsap.utils.selector(el)
     const reduce = prefersReducedMotion()
 
-    const ctx = deferredContext(() => {
-      const measures = q(`.${styles.measures}`)[0]
-      const word = q(`.${styles.measWord}`)[0]
-      const hud = q(`.${styles.measHud}`)[0]
-      const tick = q(`.${styles.measCursor}`)[0]
+    const measures = q(`.${styles.measures}`)[0]
+    const word = q(`.${styles.measWord}`)[0]
+    const hud = q(`.${styles.measHud}`)[0]
+    const tick = q(`.${styles.measCursor}`)[0]
 
+    // built in steps, one task each (see deferredContext): opening, the measure stage, contact + close
+    const opening = () => {
       if (reduce) {
         setLabelOn(true)
         // no motion, but the measure still follows the scroll (content, not animation)
@@ -210,6 +211,9 @@ export function Bio() {
         },
       })
 
+    }
+    const measureStage = () => {
+      if (reduce) return
       // measures, 1 · entry (the stage scrolls in): the first value rises, the HUD fades in
       const inn = { p: 0 }
       gsap.to(inn, {
@@ -247,6 +251,9 @@ export function Bio() {
         },
       })
 
+    }
+    const contactAndClose = () => {
+      if (reduce) return
       // CONTACT · each piece comes up from below as it enters (scrubbed, reversible) and lifts out at the top.
       // Entry on the outer element, exit on what is inside it, so the two never fight.
       const enterExit = (outer: Element, inner: Element | Element[], enterEnd = 'top 78%') => {
@@ -279,7 +286,9 @@ export function Bio() {
         onEnter: () => setFootLogoOn(true),
         onLeaveBack: () => setFootLogoOn(false),
       })
-    }, el)
+    }
+
+    const ctx = deferredContext([opening, measureStage, contactAndClose], el)
 
     return () => ctx.revert()
   }, [])
@@ -303,12 +312,16 @@ export function Bio() {
             </h2>
             <span className={styles.aside}>{bio.aside}</span>
           </div>
+          {/* read once as a sentence; the dim words that light up on scroll are decoration */}
           <p className={styles.para}>
-            {WORDS.map((w, i) => (
-              <span key={i}>
-                <span className={`${styles.w} ${w.hot ? styles.hot : ''}`}>{w.text}</span>{' '}
-              </span>
-            ))}
+            <span className={styles.sr}>{WORDS.map((w) => w.text).join(' ')}</span>
+            <span aria-hidden="true">
+              {WORDS.map((w, i) => (
+                <span key={i}>
+                  <span className={`${styles.w} ${w.hot ? styles.hot : ''}`}>{w.text}</span>{' '}
+                </span>
+              ))}
+            </span>
           </p>
           <ul className={styles.facts}>
             {FACTS.map((f) => (

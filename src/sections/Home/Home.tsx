@@ -1,12 +1,14 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, isCoarsePointer, prefersReducedMotion } from '../../lib/motion'
 import { useStage } from '../../hooks/useStage'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
-import { RevealBlob } from '../../components/RevealBlob/RevealBlob'
 import { BladeLogo } from '../../components/BladeLogo/BladeLogo'
 import { photoUrl } from '../../lib/images'
 import styles from './Home.module.css'
+
+// desktop with a mouse only: phones never download the WebGL reveal
+const RevealBlob = lazy(() => import('../../components/RevealBlob/RevealBlob').then((m) => ({ default: m.RevealBlob })))
 
 /** Rendered width of the hero (height: 100svh, width: auto, 16:9 photo). Also in index.html's preload. */
 const HERO_SIZES = '178vh'
@@ -90,7 +92,9 @@ export function Home() {
       </div>
       {canReveal && (
         <div className={styles.blurReveal}>
-          <RevealBlob src={photoUrl(reveal.src, 1600)} ratio={(reveal.width ?? 16) / (reveal.height ?? 9)} active={homeReady} />
+          <Suspense fallback={null}>
+            <RevealBlob src={photoUrl(reveal.src, 1600)} ratio={(reveal.width ?? 16) / (reveal.height ?? 9)} active={homeReady} />
+          </Suspense>
         </div>
       )}
       <div className={styles.tint} />
