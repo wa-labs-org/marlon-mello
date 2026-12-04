@@ -96,6 +96,8 @@ export interface Site {
   home: {
     /** Also used, blurred by CSS, for the blur layer that clears as the intro plays */
     hero: Photo
+    /** Revealed under the cursor as a liquid blob (desktop with a mouse only) */
+    reveal: Photo
     nav: { label: string; to: string }[]
     /** Bottom-right corner, desktop only */
     meta: MetaLine[]
@@ -170,6 +172,14 @@ const photos = {
     kind: 'runway',
     width: 4095,
     height: 2305,
+  },
+  asphalt: {
+    src: '/img/hero2.png',
+    alt: 'Marlon lying on cracked asphalt with tyre marks, in a black leather jacket, leather trousers and tan boots', // REVIEW
+    credit: null, // TODO: credit
+    kind: 'editorial', // REVIEW: kind
+    width: 1672,
+    height: 941,
   },
   runwayOrange: {
     src: '/img/hero.jpg',
@@ -299,6 +309,7 @@ export const site: Site = {
 
   home: {
     hero: photos.hero,
+    reveal: photos.asphalt,
     nav: [
       { label: 'Highlights', to: '#highlights' },
       { label: 'Timeline', to: '#timeline' },

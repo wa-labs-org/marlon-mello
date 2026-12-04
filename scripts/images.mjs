@@ -14,7 +14,7 @@ const BLOOD = '#FF4D1A'
 
 /* photos used by src/content/site.ts */
 const PHOTOS = [
-  'hero3.png', 'hero.jpg', 'work-01.jpg', 'work-02.jpg', 'work-03.jpg', 'work-04.jpg',
+  'hero3.png', 'hero2.png', 'hero.jpg', 'work-01.jpg', 'work-02.jpg', 'work-03.jpg', 'work-04.jpg',
   'work-05.jpg', 'work-06.jpg', 'interlude.jpg', 'bed.jpg',
 ]
 /* candidate widths; the original width is the cap */

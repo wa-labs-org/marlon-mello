@@ -11,6 +11,18 @@
     "width": 4095,
     "height": 2305
   },
+  "/img/hero2.png": {
+    "name": "hero2",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1672
+    ],
+    "width": 1672,
+    "height": 941
+  },
   "/img/hero.jpg": {
     "name": "hero",
     "widths": [

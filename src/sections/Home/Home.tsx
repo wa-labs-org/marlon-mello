@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef } from 'react'
-import { gsap, prefersReducedMotion } from '../../lib/motion'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { gsap, isCoarsePointer, prefersReducedMotion } from '../../lib/motion'
 import { useStage } from '../../hooks/useStage'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
+import { RevealBlob } from '../../components/RevealBlob/RevealBlob'
+import { photoUrl } from '../../lib/images'
 import styles from './Home.module.css'
 
 /** Rendered width of the hero (height: 100svh, width: auto, 16:9 photo). Also in index.html's preload. */
@@ -11,8 +13,10 @@ const HERO_SIZES = '178vh'
 /** 01 · Home — reference: overview/index.html #home, marlon.css "HOME", page.js homeIn(). */
 export function Home() {
   const root = useRef<HTMLElement>(null)
-  const { line, registerIntro, setHomeReady } = useStage()
-  const { hero, nav, meta } = site.home
+  const { line, registerIntro, setHomeReady, homeReady } = useStage()
+  const { hero, reveal, nav, meta } = site.home
+  // the cursor reveal: desktop with a mouse, with motion
+  const [canReveal] = useState(() => !prefersReducedMotion() && !isCoarsePointer())
 
   useLayoutEffect(() => {
     const el = root.current
@@ -62,6 +66,9 @@ export function Home() {
         {/* same file as the hero (one download), blurred in CSS */}
         <Photo photo={hero} sizes={HERO_SIZES} loading="eager" decorative />
       </div>
+      {canReveal && (
+        <RevealBlob src={photoUrl(reveal.src, 1600)} ratio={(reveal.width ?? 16) / (reveal.height ?? 9)} active={homeReady} />
+      )}
       <div className={styles.tint} />
       <span className={styles.cross} aria-hidden="true" />
       <p className={styles.kicker}>{site.tagline}</p>
