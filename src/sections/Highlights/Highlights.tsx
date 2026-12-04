@@ -177,7 +177,9 @@ export function Highlights() {
       })
 
       // EXIT · section leaves (after the pin): the logo lifts away, the photo darkens, the ribbon drops out
-      gsap.timeline({ scrollTrigger: { trigger: el, start: 'bottom 85%', end: 'bottom 15%', scrub: 0.5 } })
+      // refreshPriority −1: measured after the pin, whatever order a refresh sorts them in (a resize while pinned
+      // otherwise measures the section without its pin spacing and the exit shows as already done)
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'bottom 85%', end: 'bottom 15%', scrub: 0.5, refreshPriority: -1 } })
         .fromTo(q(`.${styles.knockCenter}`), { y: 0, opacity: 1 }, { y: -120, opacity: 0, ease: 'power2.in', immediateRender: false })
         .fromTo(q(`.${styles.knockBg}`), { opacity: 1 }, { opacity: 0.25, ease: 'none', immediateRender: false }, 0)
         .fromTo(q(`.${styles.ribbons}`), { y: 0, opacity: 1 }, { y: 40, opacity: 0, ease: 'power2.in', immediateRender: false }, 0)
