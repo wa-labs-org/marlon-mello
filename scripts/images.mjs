@@ -57,18 +57,21 @@ async function brand(file) {
 const nest = (b, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${w / b.ratio}" viewBox="${b.viewBox}">${b.inner}</svg>`
 
 async function og() {
+  // the Home photo (FORCA runway, orange screen) with the crown and stacked logo in ink on the orange at the left:
+  // shared links show him, not only the logo; a square crop (some apps) keeps him in the middle
   const crown = await brand('crown-ink.svg')
   const logo = await brand('wordmark-ink.svg')
   const W = 1200, H = 630
-  const logoW = 400, crownW = 120, gap = 34
-  const logoH = logoW / logo.ratio, crownH = crownW / crown.ratio
-  const top = (H - (crownH + gap + logoH)) / 2
+  const photo = await sharp(path.join(PUB, 'img/hero3.png')).resize(W, H, { fit: 'cover', position: 'top' }).toBuffer()
+  const logoW = 290, crownW = 78, gap = 22, x = 64
+  const crownH = crownW / crown.ratio
+  const top = 78
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-    <rect width="${W}" height="${H}" fill="${BLOOD}"/>
-    ${nest(crown, (W - crownW) / 2, top, crownW)}
-    ${nest(logo, (W - logoW) / 2, top + crownH + gap, logoW)}
+    ${nest(crown, x, top, crownW)}
+    ${nest(logo, x, top + crownH + gap, logoW)}
+    <rect y="${H - 10}" width="${W}" height="10" fill="${BLOOD}"/>
   </svg>`
-  await sharp(Buffer.from(svg)).jpeg({ quality: 88, mozjpeg: true }).toFile(path.join(PUB, 'og.jpg'))
+  await sharp(photo).composite([{ input: Buffer.from(svg) }]).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(PUB, 'og.jpg'))
   console.log('og.jpg 1200×630')
 }
 

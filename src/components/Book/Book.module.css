@@ -60,6 +60,10 @@
 .close i { font-style: normal; color: var(--blood); transition: color .45s var(--ease), rotate .55s var(--ease); }
 @media (hover: hover) { .close:hover i { color: var(--ink); rotate: 90deg; } }
 .close:focus-visible i { color: var(--ink); rotate: 90deg; }
+/* Share: its arrow lifts instead of turning */
+.share i { transition: color .45s var(--ease), translate .55s var(--ease); }
+@media (hover: hover) { .share:hover i { rotate: none; translate: 3px -3px; } }
+.share:focus-visible i { rotate: none; translate: 3px -3px; }
 
 .filters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 .filters button {
@@ -147,6 +151,7 @@
 .stage picture { display: contents; }
 .stage img { max-height: calc(100svh - 150px); }
 video.media { max-height: calc(100svh - 150px); background: #000; }
+.vActions { display: flex; gap: 8px; }
 .vCap {
   padding: 16px var(--pad) 22px;
   font-family: var(--mono);

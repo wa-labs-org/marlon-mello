@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+  Not-found page, served by Vercel for any unknown path. Static on purpose: no JS, inline CSS,
+  fonts from public/fonts (copies of the @fontsource latin files). The name is never typed: SVG wordmark.
+  REVIEW: copy ("Wrong turn" / "This page doesn't exist")
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#0E0E0E" />
+<title>Page not found · Marlon Mello</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<style>
+  @font-face { font-family: Anton; src: url(/fonts/anton-latin-400.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url(/fonts/jetbrains-mono-latin-400.woff2) format('woff2'); font-display: swap; }
+  :root { --paper: #EFE9E1; --ink: #0E0E0E; --blood: #FF4D1A; --ease: cubic-bezier(.16,1,.3,1); --pad: 3.2vw; }
+  @media (max-width: 1024px) { :root { --pad: 22px; } }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh;
+    padding: 28px var(--pad); background: var(--ink); color: var(--paper);
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    overflow: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .top img { display: block; width: 150px; height: auto; }
+  .top span { color: rgba(239, 233, 225, .55); }
+  main { position: relative; align-self: center; }
+  .crown { position: absolute; right: -4vw; top: 50%; translate: 0 -50%; width: min(70vw, 620px); height: auto; opacity: .1; pointer-events: none; }
+  h1 { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(120px, 30vw, 420px); line-height: .82; letter-spacing: .01em; color: var(--blood); }
+  p { margin-top: 26px; max-width: 34em; font-size: 12px; line-height: 1.8; }
+  .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+  .go a {
+    position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 12px; min-height: 44px;
+    padding: 12px 16px; border: 1px solid rgba(239, 233, 225, .42);
+    transition: color .3s linear .18s, border-color .6s cubic-bezier(.7,0,.2,1), scale .2s var(--ease);
+  }
+  .go a i { font-style: normal; color: var(--blood); transition: color .3s linear .18s; }
+  .go a::before {
+    content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--paper);
+    clip-path: inset(0 100% 0 0); transition: clip-path .6s cubic-bezier(.7,0,.2,1);
+  }
+  @media (hover: hover) {
+    .go a:hover { color: var(--ink); border-color: var(--paper); }
+    .go a:hover i { color: var(--ink); }
+    .go a:hover::before { clip-path: inset(0 0 0 0); }
+  }
+  .go a:focus-visible { outline: 1px solid var(--blood); outline-offset: 3px; }
+  .go a:active { scale: .96; }
+  .bar { height: 4px; margin: 28px calc(-1 * var(--pad)) -28px; background: var(--blood); }
+  @media (prefers-reduced-motion: reduce) { .go a, .go a::before, .go a i { transition: none; } }
+</style>
+</head>
+<body>
+  <header class="top">
+    <a href="/"><img src="/brand/wordmark-line-light.svg" alt="Marlon Mello · home" width="150" height="24" /></a>
+    <span>Model · São Paulo</span>
+  </header>
+
+  <main>
+    <img class="crown" src="/brand/crown-outline.svg" alt="" />
+    <h1>404</h1>
+    <p>Wrong turn. This page doesn't exist.</p>
+    <nav class="go" aria-label="Back">
+      <a href="/">Back to the site <i aria-hidden="true">→</i></a>
+      <a href="/#book">View the book <i aria-hidden="true">↗</i></a>
+    </nav>
+  </main>
+
+  <div class="bar"></div>
+</body>
+</html>

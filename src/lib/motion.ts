@@ -53,6 +53,11 @@ export function refreshAfterLoad() {
 const queue: (() => void)[] = []
 let pumping = false
 let refreshedSinceStart = false
+let scenesDone = false
+const readyWaiters: (() => void)[] = []
+
+/** Resolves once every queued scene is built and measured (the page has its final height, pins included). */
+export const whenScenesReady = () => new Promise<void>((resolve) => (scenesDone ? resolve() : readyWaiters.push(resolve)))
 ScrollTrigger.addEventListener('refresh', () => { refreshedSinceStart = true })
 const pump = () => {
   queue.shift()?.()
@@ -61,7 +66,14 @@ const pump = () => {
     pumping = false
     // after the next frame: a pin's queued refresh runs on requestAnimationFrame
     requestAnimationFrame(() => setTimeout(() => {
-      if (!pumping && !refreshedSinceStart) refreshAfterLoad()
+      if (pumping) return
+      if (!refreshedSinceStart) refreshAfterLoad()
+      // after that refresh (it runs in a task of its own)
+      setTimeout(() => {
+        if (pumping) return
+        scenesDone = true
+        readyWaiters.splice(0).forEach((resolve) => resolve())
+      }, 0)
     }, 0))
   }
 }
@@ -82,6 +94,7 @@ export function deferredContext(steps: gsap.ContextFunc | gsap.ContextFunc[], sc
   queue.push(...jobs)
   if (!pumping) {
     pumping = true
+    scenesDone = false
     refreshedSinceStart = false
     setTimeout(pump, 0)
   }

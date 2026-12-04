@@ -14,7 +14,7 @@ import { LETTERS, bladePoints, glyphShift } from './markup'
  * the screen splits in two along it (the logo cut with it), revealing Home; Home's intro starts there.
  *
  * full  = first visit (letters follow the progress, ≥ 2.4s)
- * quick = already seen in this session (logo already set, ≥ 0.8s)
+ * quick = already seen in this session, or arriving on a /#section link (logo already set, ≥ 0.8s)
  * Reduced motion: hidden by CSS, removed here (CLAUDE.md: no curtain).
  */
 type Mode = 'full' | 'quick'
@@ -30,6 +30,8 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 
 function readMode(): Mode {
+  // a link straight to a part of the page (/#bio, /#book…: sent by Marlon): no full opening to sit through
+  if (/^#[\w-]/.test(location.hash)) return 'quick'
   try {
     if (sessionStorage.getItem(SEEN_KEY)) return 'quick'
   } catch {

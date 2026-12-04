@@ -25,6 +25,16 @@ function matches(t: Tile, f: Filter) {
 const credit = (t: Tile) => (t.kind === 'photo' ? t.photo.credit : t.film.credit)
 const pad2 = (n: number) => String(n).padStart(2, '0')
 const tileId = (t: Tile) => (t.kind === 'photo' ? t.photo.src : t.film.src)
+/** A tile's link name: the file name (/img/book/runway-forca.jpg → runway-forca, /video/film-forca.mp4 → film-forca) */
+const slugOf = (t: Tile) => tileId(t).split('/').pop()!.replace(/\.[a-z0-9]+$/i, '')
+/** #book → null, #book/<name> → that tile's index in "All" (null if unknown) */
+const viewFromHash = () => {
+  const m = /^#book\/([\w-]+)$/.exec(location.hash)
+  if (!m) return null
+  const i = TILES.findIndex((t) => slugOf(t) === m[1])
+  return i >= 0 ? i : null
+}
+const isBookHash = () => /^#book(\/[\w-]+)?$/.test(location.hash)
 /** A tile as a React Bits Masonry item: WebP srcset at the grid sizes, numbered caption, a badge on films. */
 function toItem(t: Tile, i: number): MasonryItem {
   const title = `${pad2(i + 1)} · ${t.caption}`
@@ -61,14 +71,16 @@ const GRID_SIZES = '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw'
 
 /**
  * The full book: a gallery over the page, opened by any link to #book (Home nav, Highlights intro)
- * or by landing on /#book (a link bookers can be sent). Filters by kind, a viewer with ←/→, swipe and Esc.
+ * or by landing on /#book (a link bookers can be sent), or /#book/<name> straight on one photo or film (the
+ * viewer keeps the address on the item it shows; Share sends it). Filters by kind, a viewer with ←/→, swipe and Esc.
  * The page behind stays put (scroll lock); the overlay scrolls natively (data-lenis-prevent).
  */
 export function Book() {
   const { lock, unlock } = useSmoothScroll()
-  const [open, setOpen] = useState(() => location.hash === HASH) // landed on /#book
+  const [open, setOpen] = useState(isBookHash) // landed on /#book or /#book/<name>
   const [filter, setFilter] = useState<Filter>('all')
-  const [view, setView] = useState<number | null>(null)
+  const [view, setView] = useState<number | null>(viewFromHash)
+  const [copiedFor, setCopiedFor] = useState<string | null>(null) // the link last copied (desktop Share)
   const root = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   const opener = useRef<HTMLElement | null>(null)
@@ -86,10 +98,10 @@ export function Book() {
   const indexOf = useMemo(() => new Map(list.map((t, i) => [tileId(t), i])), [list])
 
   /* ---------- open / close, kept in sync with the #book hash ---------- */
-  const show = useCallback((push: boolean) => {
+  const show = useCallback((push: boolean, hash = HASH) => {
     opener.current = document.activeElement as HTMLElement | null
     if (push) {
-      history.pushState({ book: true }, '', HASH)
+      history.pushState({ book: true }, '', hash)
       pushed.current = true
     }
     setOpen(true)
@@ -121,14 +133,16 @@ export function Book() {
   // any <a href="#book"> opens it (capture: before the smooth-scroll handler of data-to links)
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('a[href="#book"]')
+      const a = (e.target as Element | null)?.closest?.('a[href="#book"], a[href^="#book/"]')
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return
       e.preventDefault()
       e.stopPropagation()
-      show(true)
+      const href = a.getAttribute('href')!
+      show(true, href)
+      if (href !== HASH) { setFilter('all'); setView(viewFromHash()) }
     }
     const onPop = () => {
-      if (location.hash === HASH) show(false)
+      if (isBookHash()) { show(false); setFilter('all'); setView(viewFromHash()) }
       else hide(true)
     }
     document.addEventListener('click', onClick, true)
@@ -167,6 +181,24 @@ export function Book() {
 
   const step = (d: number) => setView((v) => (v === null ? v : (v + d + list.length) % list.length))
 
+  // the address follows the viewer: #book/<name> on an item, #book on the grid (replace: Back still closes the book)
+  const current = view !== null ? list[view] ?? null : null
+  const hashNow = current ? `${HASH}/${slugOf(current)}` : HASH
+  useEffect(() => {
+    if (!open || closing.current || location.hash === hashNow) return
+    history.replaceState(history.state, '', hashNow)
+  }, [open, hashNow])
+
+  // Share: the phone's share sheet (WhatsApp…), else copy the link
+  const share = async () => {
+    if (!current) return
+    const url = location.origin + location.pathname + hashNow
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, text: current.caption, url })
+      else { await navigator.clipboard.writeText(url); setCopiedFor(hashNow) }
+    } catch { /* share sheet dismissed, or no clipboard */ }
+  }
+
   /* ---------- keyboard: Esc, arrows, Tab stays inside ---------- */
   useEffect(() => {
     if (!open) return
@@ -203,7 +235,6 @@ export function Book() {
   }
 
   if (!open) return null
-  const current = view !== null ? list[view] : null
   const count = (f: Filter) => TILES.filter((t) => matches(t, f)).length
 
   return (
@@ -257,9 +288,14 @@ export function Book() {
         <div className={styles.viewer} role="dialog" aria-modal="true" aria-label={current.caption} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
           <div className={styles.vTop}>
             <span>{`${pad2(view + 1)} / ${pad2(list.length)}`}</span>
-            <button type="button" className={`${styles.close} ${btn.wipe}`} onClick={() => setView(null)} autoFocus>
-              {book.close} <i aria-hidden="true">✕</i>
-            </button>
+            <div className={styles.vActions}>
+              <button type="button" className={`${styles.close} ${styles.share} ${btn.wipe}`} onClick={share} aria-live="polite">
+                {copiedFor === hashNow ? book.copied : book.share} <i aria-hidden="true">↗</i>
+              </button>
+              <button type="button" className={`${styles.close} ${btn.wipe}`} onClick={() => setView(null)} autoFocus>
+                {book.close} <i aria-hidden="true">✕</i>
+              </button>
+            </div>
           </div>
           <div className={styles.stage}>
             {current.kind === 'photo' ? (

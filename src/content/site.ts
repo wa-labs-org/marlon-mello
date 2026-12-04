@@ -68,6 +68,8 @@ export interface Contact {
   instagram: { handle: string; url: string }
   /** E.164 digits for wa.me links. null = not provided yet */
   whatsapp: string | null
+  /** The floating WhatsApp button on phones: visible label, and its accessible name */
+  whatsappButton: { label: string; aria: string }
 }
 
 /** A line of mono text; strong segments render in paper. */
@@ -161,6 +163,9 @@ export interface Site {
     /** Viewer buttons (screen readers) */
     prev: string
     next: string
+    /** Viewer: share the photo's own link (/#book/<name>); the label once copied (desktop) */
+    share: string
+    copied: string
     items: BookItem[]
     films: Film[]
   }
@@ -371,6 +376,7 @@ export const site: Site = {
       url: 'https://www.instagram.com/marlonmellopirez/',
     },
     whatsapp: '5544999779490', // +55 (44) 99977-9490, from Marlon
+    whatsappButton: { label: 'WhatsApp', aria: 'Message on WhatsApp' }, // REVIEW
   },
 
   compositeHref: '/composite.pdf',
@@ -447,6 +453,8 @@ export const site: Site = {
     filters: { all: 'All', runway: 'Runway', editorial: 'Editorial', backstage: 'Backstage', film: 'Film' },
     prev: 'Previous',
     next: 'Next',
+    share: 'Share', // REVIEW
+    copied: 'Link copied', // REVIEW
     items: bookItems,
     films,
   },
@@ -493,7 +501,8 @@ export { photos }
 
 const KIND_LABEL = { runway: 'Runway', editorial: 'Editorial' } as const
 
-/** Timeline rows, newest first: every runway show of every season, then the editorials. */
+/** Timeline rows, newest first: every runway show of every season, then the editorials.
+ *  Placeholders (todo: true) stay out of the public page until the real entry arrives. */
 export const timelineEntries: TimelineEntry[] = [
   ...site.work.flatMap((season) =>
     season.shows.map((show) => ({
@@ -511,4 +520,6 @@ export const timelineEntries: TimelineEntry[] = [
     detail: e.credit,
     todo: !!e.todo,
   })),
-].sort((a, b) => b.year - a.year)
+]
+  .filter((e) => !e.todo)
+  .sort((a, b) => b.year - a.year)
