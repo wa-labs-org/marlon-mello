@@ -13,10 +13,8 @@ const INK = '#0E0E0E'
 const BLOOD = '#FF4D1A'
 
 /* photos used by src/content/site.ts */
-const PHOTOS = [
-  'hero3.png', 'hero2.png', 'hero.jpg', 'work-01.jpg', 'work-02.jpg', 'work-03.jpg', 'work-04.jpg',
-  'work-05.jpg', 'work-06.jpg', 'interlude.jpg', 'bed.jpg',
-]
+const PHOTOS = ['hero3.png', 'hero2.png', 'work-02.jpg', 'work-03.jpg', 'work-04.jpg', 'work-06.jpg']
+// hero.jpg, work-01, work-05, interlude and bed now come from the book's higher-res sources
 /* the full book (gallery overlay): sources in photos/book (not deployed), keyed /img/book/<file> */
 const BOOK = path.join(ROOT, 'photos/book')
 /* candidate widths; the original width is the cap */

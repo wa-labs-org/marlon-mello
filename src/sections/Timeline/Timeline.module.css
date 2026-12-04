@@ -113,7 +113,7 @@
   font-size: var(--fs-mono-10);
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: rgba(239, 233, 225, .35);
+  color: rgba(239, 233, 225, .6);
 }
 .rows li:last-child .ev {
   border-bottom: 1px solid var(--hair-paper);

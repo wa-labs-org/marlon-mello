@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
+import { deferredContext, gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
 import { site, timelineEntries } from '../../content/site'
 import { hoverAnimFor, playHoverAnim } from '../../lib/hoverAnims'
@@ -25,7 +25,7 @@ export function Timeline() {
     const q = gsap.utils.selector(el)
     const reduce = prefersReducedMotion()
 
-    const ctx = gsap.context(() => {
+    const ctx = deferredContext(() => {
       // the active row is the one crossing 55% of the screen (also with reduced motion: it is state, not motion)
       q(`.${styles.ev}`).forEach((row, i) =>
         ScrollTrigger.create({

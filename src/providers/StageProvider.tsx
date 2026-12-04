@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
+import { gsap, ScrollTrigger, prefersReducedMotion, refreshAfterLoad } from '../lib/motion'
 import { StageContext, type LineApi, type Stage } from '../hooks/useStage'
 
 /** Shared state for the pieces that sit over every section (preloader, line, index, legal). */
@@ -14,7 +14,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
   const playIntro = useCallback(() => introRef.current?.(), [])
   const line = useMemo<LineApi>(() => ({ draw: () => lineRef.current?.draw() ?? null }), [])
 
-  // Runs after every child's layout effect, so section pins already exist.
+  // refreshPriority -1: re-measured after the section pins (set up later, see deferredContext).
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       if (document.getElementById('home')) {
@@ -27,13 +27,9 @@ export function StageProvider({ children }: { children: ReactNode }) {
         })
       }
     })
-    const refresh = () => ScrollTrigger.refresh()
-    window.addEventListener('load', refresh)
-    document.fonts?.ready.then(refresh)
-    return () => {
-      window.removeEventListener('load', refresh)
-      ctx.revert()
-    }
+    // ScrollTrigger refreshes on load by itself; fonts that settle after it need one more
+    document.fonts?.ready.then(refreshAfterLoad)
+    return () => ctx.revert()
   }, [])
 
   const value = useMemo<Stage>(

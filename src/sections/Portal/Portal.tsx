@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { gsap, prefersReducedMotion, textDashScale } from '../../lib/motion'
+import { deferredContext, gsap, prefersReducedMotion, textDashScale } from '../../lib/motion'
 import { site } from '../../content/site'
 import crownSvg from '../../../public/brand/crown-ink.svg?raw'
 import styles from './Portal.module.css'
@@ -121,7 +121,7 @@ export function Portal() {
       })
     }
 
-    const ctx = gsap.context(() => {
+    const ctx = deferredContext(() => {
       gsap.to(prox, {
         p: 1,
         ease: 'none',

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
+import { deferredContext, gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
 import { BladeLogo } from '../../components/BladeLogo/BladeLogo'
@@ -58,7 +58,7 @@ export function Highlights() {
     if (!el || prefersReducedMotion()) return // CSS holds the final state, no pin
     const q = gsap.utils.selector(el)
 
-    const ctx = gsap.context(() => {
+    const ctx = deferredContext(() => {
       const pin = q(`.${styles.pin}`)[0]
       const track = q(`.${styles.reel}`)[0]
       const dist = () => track.scrollWidth - innerWidth

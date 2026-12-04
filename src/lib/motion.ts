@@ -26,3 +26,57 @@ export const textDashScale = () => {
   const webkit = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua)
   return webkit ? window.devicePixelRatio || 1 : 1
 }
+
+/**
+ * One full ScrollTrigger.refresh() costs ~100ms on a mid phone. ScrollTrigger already refreshes on
+ * DOMContentLoaded and load, so later layout changes (scenes set up, fonts swapped) only need their
+ * own refresh once the page has loaded, and calls in the same task share one.
+ */
+let refreshQueued = false
+export function refreshAfterLoad() {
+  if (document.readyState !== 'complete' || refreshQueued) return
+  refreshQueued = true
+  setTimeout(() => {
+    refreshQueued = false
+    ScrollTrigger.refresh()
+  }, 0)
+}
+
+/*
+ * Below-the-fold scenes are set up one per task instead of all inside React's commit: building
+ * every ScrollTrigger at once was one ~500ms long task on a mid phone (Lighthouse TBT). Jobs run
+ * in mount order (Highlights' pin first, so later triggers measure the page with its spacer), and
+ * one refresh closes the queue so the triggers created before the pin re-measure.
+ * The preloader covers the page meanwhile; with reduced motion the scenes bail out anyway.
+ */
+const queue: (() => void)[] = []
+let pumping = false
+const pump = () => {
+  const job = queue.shift()
+  job?.()
+  if (queue.length) setTimeout(pump, 0)
+  else {
+    pumping = false
+    if (job) refreshAfterLoad()
+  }
+}
+
+/** gsap.context(), created in its own task. Returns the cleanup (safe before the job ran). */
+export function deferredContext(fn: gsap.ContextFunc, scope?: Element): { revert: () => void } {
+  let ctx: gsap.Context | null = null
+  let dead = false
+  const job = () => { if (!dead) ctx = gsap.context(fn, scope) }
+  queue.push(job)
+  if (!pumping) {
+    pumping = true
+    setTimeout(pump, 0)
+  }
+  return {
+    revert: () => {
+      dead = true
+      const i = queue.indexOf(job)
+      if (i >= 0) queue.splice(i, 1)
+      ctx?.revert()
+    },
+  }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
+import { deferredContext, gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { hoverAnimFor, playHoverAnim } from '../../lib/hoverAnims'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
@@ -62,18 +62,25 @@ const LEDGER: [string, string, string?][] = [
   ['Based', 'São Paulo'],
 ]
 
-/* big contact rows: real links, written address visible */
+/** E.164 digits → "+55 44 99977-9490" (Brazilian mobiles); other numbers just get the + */
+const phone = (d: string) => {
+  const br = d.match(/^55(\d{2})(\d{4,5})(\d{4})$/)
+  return br ? `+55 ${br[1]} ${br[2]}-${br[3]}` : `+${d}`
+}
+
+/* big contact rows: real links, written address visible (WhatsApp first: the quickest way to reach him) */
 const CONTACT_ROWS = [
-  // TODO: WhatsApp number not provided yet — the row appears once site.contact.whatsapp is set
   ...(contact.whatsapp
-    ? [{ label: 'WhatsApp', shown: `+${contact.whatsapp}`, href: `https://wa.me/${contact.whatsapp}`, go: 'Message', external: true }]
+    ? [{ label: 'WhatsApp', shown: phone(contact.whatsapp), href: `https://wa.me/${contact.whatsapp}`, go: 'Message', external: true }]
     : []),
   { label: 'Email', shown: contact.email, href: `mailto:${contact.email}`, go: 'Write', external: false },
   { label: 'Instagram', shown: contact.instagram.handle, href: contact.instagram.url, go: 'Open', external: true },
 ]
 
 /* known photo credits, de-duplicated */
-const CREDITS = [...new Set(site.photos.map((p) => p.credit).filter((c): c is string => !!c))]
+const ALL_PHOTOS = [...site.photos, ...site.book.items.map((i) => i.photo)]
+const CREDITS = [...new Set(ALL_PHOTOS.map((p) => p.credit).filter((c): c is string => !!c))]
+const SOME_UNCREDITED = ALL_PHOTOS.some((p) => !p.credit)
 
 /** The composite button shows only if the PDF really exists (dev/SPA fallbacks answer HTML). */
 function useFileExists(href: string) {
@@ -107,7 +114,7 @@ export function Bio() {
     const q = gsap.utils.selector(el)
     const reduce = prefersReducedMotion()
 
-    const ctx = gsap.context(() => {
+    const ctx = deferredContext(() => {
       const measures = q(`.${styles.measures}`)[0]
       const word = q(`.${styles.measWord}`)[0]
       const hud = q(`.${styles.measHud}`)[0]
@@ -410,6 +417,7 @@ export function Bio() {
         <div className={styles.legal}>
           <p>
             Credits · {CREDITS.length ? CREDITS.map((c) => `Photography: ${c}`).join(' · ') : bio.creditsFallback}
+            {CREDITS.length > 0 && SOME_UNCREDITED && ` · ${bio.creditsPartial}`}
           </p>
           <p>{bio.privacy}</p>
         </div>

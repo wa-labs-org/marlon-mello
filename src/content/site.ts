@@ -38,6 +38,8 @@ export interface Show {
 export interface Season {
   event: string
   year: number
+  /** Short month, shown before the year when known */
+  month?: string
   kind: 'runway' | 'editorial'
   shows: Show[]
 }
@@ -189,6 +191,8 @@ export interface Site {
     privacy: string
     /** Shown when no photo credit is known yet */
     creditsFallback: string
+    /** Appended while some photos still have no credit */
+    creditsPartial: string
   }
   meta: {
     title: string
@@ -216,20 +220,20 @@ const photos = {
     height: 941,
   },
   runwayOrange: {
-    src: '/img/hero.jpg',
+    src: '/img/book/runway-forca.jpg', // higher-res source from the book
     alt: 'Marlon on the runway against an orange backdrop, wearing a leather jacket',
     credit: null, // TODO: credit
     kind: 'runway',
-    width: 812,
-    height: 1078,
+    width: 1320,
+    height: 2346,
   },
   work01: {
-    src: '/img/work-01.jpg',
+    src: '/img/book/editorial-wine-gloves.jpg', // higher-res source from the book
     alt: 'Marlon in a grey suit with wine-red gloves',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
-    width: 933,
-    height: 1400,
+    width: 1024,
+    height: 1536,
   },
   work02: {
     src: '/img/work-02.jpg',
@@ -256,12 +260,12 @@ const photos = {
     height: 891,
   },
   work05: {
-    src: '/img/work-05.jpg',
+    src: '/img/book/studio-blazer-bag.jpg', // higher-res source from the book
     alt: 'Black blazer, shorts and loafers',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
-    width: 933,
-    height: 1400,
+    width: 1600,
+    height: 2400,
   },
   work06: {
     src: '/img/work-06.jpg',
@@ -272,20 +276,20 @@ const photos = {
     height: 1031,
   },
   interlude: {
-    src: '/img/interlude.jpg',
+    src: '/img/book/portrait-shoulders.jpg', // higher-res source from the book
     alt: 'Close portrait, bare shoulders',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
-    width: 933,
-    height: 1400,
+    width: 1066,
+    height: 1600,
   },
   sweater: {
-    src: '/img/bed.jpg',
+    src: '/img/book/editorial-sweater.jpg', // higher-res source from the book
     alt: 'Black and white full-length portrait in a dark V-neck sweater over a white shirt and black trousers',
     credit: null, // TODO: credit
     kind: 'editorial', // REVIEW: kind
-    width: 933,
-    height: 1400,
+    width: 1066,
+    height: 1600,
   },
 } satisfies Record<string, Photo>
 
@@ -366,7 +370,7 @@ export const site: Site = {
       handle: '@marlonmellopirez',
       url: 'https://www.instagram.com/marlonmellopirez/',
     },
-    whatsapp: null, // TODO: ask Marlon for the number
+    whatsapp: '5544999779490', // +55 (44) 99977-9490, from Marlon
   },
 
   compositeHref: '/composite.pdf',
@@ -381,6 +385,7 @@ export const site: Site = {
     {
       event: 'Casa de Criadores 58',
       year: 2026,
+      month: 'Nov',
       kind: 'runway',
       shows: [
         { designer: 'Dayony Moura' }, // spelling as in Marlon's Drive
@@ -473,6 +478,7 @@ export const site: Site = {
     },
     privacy: 'Privacy · No cookies. No tracking.',
     creditsFallback: 'Photography credits to be confirmed', // TODO: replace once photo credits are known
+    creditsPartial: 'other photography credits to be confirmed', // REVIEW
   },
 
   meta: {
@@ -494,7 +500,7 @@ export const timelineEntries: TimelineEntry[] = [
       year: season.year,
       kind: KIND_LABEL[season.kind],
       title: show.designer,
-      detail: `${season.event} · ${season.year}`,
+      detail: `${season.event} · ${season.month ? `${season.month} ` : ''}${season.year}`,
       todo: false,
     })),
   ),
