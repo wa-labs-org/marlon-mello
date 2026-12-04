@@ -3,6 +3,7 @@ import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { hoverAnimFor, playHoverAnim } from '../../lib/hoverAnims'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
+import { CountUp } from '../../components/CountUp/CountUp'
 import { StrokeWord } from '../../components/StrokeWord/StrokeWord'
 import styles from './Bio.module.css'
 
@@ -199,7 +200,7 @@ export function Bio() {
           {/* what is being measured, huge and in outline only, behind the value */}
           <StrokeWord text={label} visible={labelOn} className={styles.measLabel} />
           <div className={styles.mask}>
-            <span className={styles.measWord}>{value}</span>
+            <CountUp className={styles.measWord} value={value} play={labelOn} />
           </div>
           <div className={styles.measHud}>
             <div className={styles.rail}>
@@ -227,7 +228,7 @@ export function Bio() {
           {LEDGER.map(([k, v]) => (
             <div key={k} className={styles.ledRow}>
               <dt className={styles.ledK}>{k}</dt>
-              <dd className={styles.ledV}>{v}</dd>
+              <dd className={styles.ledV}><CountUp value={v} /></dd>
             </div>
           ))}
         </dl>
