@@ -29,7 +29,7 @@ export function Home() {
       })
     }, el)
 
-    // played by the Veil as it lifts
+    // played by the Preloader as the screen splits
     registerIntro(() =>
       ctx.add(() => {
         const tl = gsap.timeline()

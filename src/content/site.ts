@@ -94,7 +94,7 @@ export interface Site {
   editorials: Editorial[]
   photos: Photo[]
   home: {
-    /** Also used, blurred by CSS, for the veil-lift blur layer */
+    /** Also used, blurred by CSS, for the blur layer that clears as the intro plays */
     hero: Photo
     nav: { label: string; to: string }[]
     /** Bottom-right corner, desktop only */
@@ -116,6 +116,14 @@ export interface Site {
     title: string
     /** Shown only while some entry is a TODO placeholder */
     sampleNote: string
+  }
+  /** Opening loader (corners, mono). The name is the logo, never typed. */
+  loader: {
+    topLeft: [string, string]
+    topRight: string
+    bottomLeft: string
+    /** Screen-reader label of the progress bar */
+    ariaLabel: string
   }
   /** Scroll passage Timeline → Bio (decorative, aria-hidden) */
   portal: {
@@ -322,6 +330,13 @@ export const site: Site = {
     kicker: '03 · timeline',
     title: 'Timeline',
     sampleNote: 'sample content · entries to be confirmed with Marlon', // REVIEW
+  },
+
+  loader: {
+    topLeft: ['Model · São Paulo', 'Runway · Editorial'], // REVIEW
+    topRight: 'São Paulo — Brazil', // REVIEW
+    bottomLeft: 'Season 2026', // REVIEW
+    ariaLabel: 'Loading',
   },
 
   portal: {

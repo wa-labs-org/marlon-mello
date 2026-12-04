@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
 import { StageContext, type LineApi, type Stage } from '../hooks/useStage'
 
-/** Shared state for the pieces that sit over every section (veil, line, index, legal). */
+/** Shared state for the pieces that sit over every section (preloader, line, index, legal). */
 export function StageProvider({ children }: { children: ReactNode }) {
   const [homeReady, setHomeReady] = useState(() => prefersReducedMotion())
   const [pastHome, setPastHome] = useState(false)

@@ -8,7 +8,7 @@ export interface SmoothScroll {
   lenis: Lenis | null
   /** Smooth scroll (1.6s, like data-to links). Falls back to native jump without Lenis. */
   scrollTo: (target: ScrollTarget, opts?: { duration?: number; immediate?: boolean }) => void
-  /** Ref-counted scroll lock (veil, overlays). Every lock() needs one unlock(). */
+  /** Ref-counted scroll lock (preloader, overlays). Every lock() needs one unlock(). */
   lock: () => void
   unlock: () => void
 }

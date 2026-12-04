@@ -1,0 +1,139 @@
+/* Opening loader — layout after the Wa Labs preloader, in Marlon's palette and type.
+   Plain CSS (not a module): inlined into index.html's <head> by vite.config.ts with the static markup,
+   so it paints before the JS and the main stylesheet. Token fallbacks for that first paint. */
+#preloader {
+  position: fixed;
+  overflow: hidden;
+  inset: 0;
+  z-index: 80; /* over the page and the cursor; under the grain (90) */
+  pointer-events: none;
+}
+.pl-sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--ink, #0E0E0E);
+  color: var(--paper, #EFE9E1);
+  will-change: transform;
+}
+.pl-second { visibility: hidden; }
+
+/* corners */
+.pl-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--mono, 'JetBrains Mono', ui-monospace, Menlo, monospace);
+  font-size: var(--fs-mono-11, 11px);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.pl-dim { color: rgba(239, 233, 225, .55); }
+.pl-tl { top: 24px; left: var(--pad, 3.2vw); }
+.pl-tr { top: 24px; right: var(--pad, 3.2vw); text-align: right; }
+.pl-bl { left: var(--pad, 3.2vw); bottom: 28px; }
+
+/* logo: crown over the stacked wordmark (one colour: paper) */
+.pl-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(52vw, 300px); /* ≥ 120px (brand minimum) */
+  translate: -50% -56%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6%;
+}
+.pl-crown {
+  opacity: 0; /* shown by the JS (quick visit) or stamped at 100 */
+  width: 24%;
+  min-width: 28px;
+  height: auto;
+}
+.pl-wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 7028 / 6120;
+  overflow: visible;
+}
+.pl-wordmark path {
+  fill: var(--paper, #EFE9E1);
+  stroke: var(--paper, #EFE9E1);
+  stroke-width: 40;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 3;
+}
+
+/* counter */
+.pl-counter {
+  position: absolute;
+  right: var(--pad, 3.2vw);
+  bottom: 20px;
+  display: flex;
+  font-family: var(--anton, 'Anton', Impact, 'Arial Narrow', sans-serif);
+  font-size: clamp(64px, 12vw, 176px);
+  line-height: 1;
+  letter-spacing: .01em;
+}
+/* fixed width per digit: the number doesn't shake. Odometer: each digit is a 0–9 strip that jumps
+   (no transition) — the text is painted once, so the counter never becomes the LCP. */
+.pl-digit {
+  display: inline-block;
+  width: .56em;
+  height: 1em;
+  overflow: hidden;
+  text-align: center;
+}
+.pl-strip {
+  display: flex;
+  flex-direction: column;
+}
+.pl-strip span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+/* bar */
+.pl-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--hair-paper, rgba(239, 233, 225, .18));
+}
+.pl-bar {
+  display: block;
+  height: 100%;
+  background: var(--blood, #FF4D1A);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* the cut along the page diagonal */
+.pl-cut {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+.pl-cut path {
+  fill: none;
+  stroke: var(--blood, #FF4D1A);
+  stroke-width: 2;
+}
+
+@media (max-width: 760px) {
+  .pl-counter { bottom: 18px; }
+  .pl-bl { bottom: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #preloader { display: none; }
+}

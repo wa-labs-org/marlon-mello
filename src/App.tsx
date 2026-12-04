@@ -1,6 +1,6 @@
 import { SmoothScrollProvider } from './providers/SmoothScrollProvider'
 import { StageProvider } from './providers/StageProvider'
-import { Veil } from './components/Veil/Veil'
+import { Preloader } from './components/Preloader/Preloader'
 import { Cursor } from './components/Cursor/Cursor'
 import { DiagonalLine } from './components/DiagonalLine/DiagonalLine'
 import { SectionIndex } from './components/SectionIndex/SectionIndex'
@@ -17,7 +17,7 @@ export default function App() {
     <SmoothScrollProvider>
       <StageProvider>
         <Cursor />
-        <Veil />
+        <Preloader />
         <DiagonalLine />
         <main className={styles.stage}>
           <Home />

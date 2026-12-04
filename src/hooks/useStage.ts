@@ -13,7 +13,7 @@ export interface Stage {
   pastHome: boolean
   line: LineApi
   registerLine: (api: LineApi | null) => void
-  /** Home registers its intro; the Veil plays it as it lifts. */
+  /** Home registers its intro; the Preloader plays it as the screen splits. */
   registerIntro: (play: (() => void) | null) => void
   playIntro: () => void
 }
