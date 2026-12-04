@@ -44,7 +44,7 @@ const railPos = (i: number) => (i / (MEASURES.length - 1)) * 100
 const COUNT = MEASURES.length
 /** pinned phase progress → which measure (each gets an equal slice, see .measures height in the CSS) */
 const measureAt = (p: number) => Math.min(COUNT - 1, Math.floor(p * COUNT))
-/** the tick crosses each mark in the middle of that measure's slice */
+/** the cursor (tick + reading) crosses each mark, top → bottom, in the middle of that measure's slice */
 const tickAt = (p: number) => `${(clamp01((p * COUNT - 0.5) / (COUNT - 1)) * 100).toFixed(2)}%`
 
 /* measures table (4 columns, 2 on phones) */
@@ -105,7 +105,7 @@ export function Bio() {
       const measures = q(`.${styles.measures}`)[0]
       const word = q(`.${styles.measWord}`)[0]
       const hud = q(`.${styles.measHud}`)[0]
-      const tick = q(`.${styles.measTick}`)[0]
+      const tick = q(`.${styles.measCursor}`)[0]
 
       if (reduce) {
         setLabelOn(true)
@@ -116,7 +116,7 @@ export function Bio() {
           end: 'bottom bottom',
           onUpdate: (s) => {
             setDet(measureAt(s.progress))
-            tick.style.left = tickAt(s.progress)
+            tick.style.top = tickAt(s.progress)
           },
         })
         return // CSS holds every other final state
@@ -224,7 +224,7 @@ export function Bio() {
         scrollTrigger: { trigger: measures, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
         onUpdate: () => {
           setDet(measureAt(step.p))
-          tick.style.left = tickAt(step.p)
+          tick.style.top = tickAt(step.p)
         },
       })
 
@@ -318,17 +318,20 @@ export function Bio() {
           <div className={styles.mask}>
             <CountUp className={styles.measWord} value={value} play={labelOn} />
           </div>
+          {/* vertical rail between the TOP and BASE rules; the cursor (tick + reading) runs down it */}
           <div className={styles.measHud}>
             <div className={styles.rail}>
               {MEASURES.map((_, i) => (
-                <i key={i} style={{ left: `${railPos(i)}%` }} />
+                <i key={i} style={{ top: `${railPos(i)}%` }} />
               ))}
-              <span className={styles.measTick} />
-            </div>
-            <div className={styles.read}>
-              <span className={styles.n}>{`${pad2(det + 1)} / ${pad2(MEASURES.length)}`}</span>
-              {/* key: each change remounts the label and replays the stamp */}
-              <span key={det} className={styles.k}>{label}</span>
+              <div className={styles.measCursor}>
+                <span className={styles.measTick} />
+                <div className={styles.read}>
+                  <span className={styles.n}>{`${pad2(det + 1)} / ${pad2(MEASURES.length)}`}</span>
+                  {/* key: each change remounts the label and replays the stamp */}
+                  <span key={det} className={styles.k}>{label}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

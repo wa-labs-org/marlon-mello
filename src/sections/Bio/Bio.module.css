@@ -200,37 +200,50 @@
   transform: translateY(115%);
 }
 .measHud {
+  /* on the left, from the TOP rule to the BASE rule (same 24% insets), closing them like a bracket */
   position: absolute;
+  z-index: 2;
   left: 6vw;
-  bottom: 9vh;
+  top: 24%;
+  bottom: 24%;
   opacity: 0;
 }
 .rail {
   position: relative;
-  width: min(300px, 30vw);
-  height: 1px;
+  width: 1px;
+  height: 100%;
   background: var(--hair-paper);
-  margin-bottom: 14px;
 }
 .rail i {
   position: absolute;
-  top: -3px;
-  width: 1px;
-  height: 7px;
+  left: -3px;
+  width: 7px;
+  height: 1px;
   background: rgba(239, 233, 225, .4);
+}
+/* the cursor moves down the rail (JS sets top); the reading travels with the tick */
+.measCursor {
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 .measTick {
   position: absolute;
-  top: -6px;
-  left: 0;
-  width: 2px;
-  height: 13px;
+  left: -6px;
+  top: -1px;
+  width: 13px;
+  height: 2px;
   background: var(--blood);
 }
 .read {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  transform: translateY(-50%);
   display: flex;
-  gap: 14px;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 6px;
+  white-space: nowrap;
   font-family: var(--mono);
   text-transform: uppercase;
   letter-spacing: .16em;
