@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { site, type Film, type Photo as PhotoData } from '../../content/site'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 import { gsap, prefersReducedMotion } from '../../lib/motion'
 import { Photo } from '../Photo/Photo'
+import type { MasonryItem } from '../Masonry/Masonry'
+import { imageEntry, photoUrl, srcSet } from '../../lib/images'
 import styles from './Book.module.css'
 
 const { book } = site
@@ -21,19 +23,31 @@ function matches(t: Tile, f: Filter) {
 }
 const credit = (t: Tile) => (t.kind === 'photo' ? t.photo.credit : t.film.credit)
 const pad2 = (n: number) => String(n).padStart(2, '0')
-const ratio = (t: Tile) => (t.kind === 'photo' ? (t.photo.height ?? 4) / (t.photo.width ?? 3) : t.film.height / t.film.width)
-/* masonry that keeps the reading order: each tile goes to the shortest column (heights from the known ratios) */
-function columns(list: Tile[], n: number) {
-  const cols: { t: Tile; i: number }[][] = Array.from({ length: n }, () => [])
-  const h = new Array(n).fill(0)
-  list.forEach((t, i) => {
-    const c = h.indexOf(Math.min(...h))
-    cols[c].push({ t, i })
-    h[c] += ratio(t) + 0.12 // + caption
-  })
-  return cols
+const tileId = (t: Tile) => (t.kind === 'photo' ? t.photo.src : t.film.src)
+/** A tile as a React Bits Masonry item: WebP srcset at the grid sizes, numbered caption, a badge on films. */
+function toItem(t: Tile, i: number): MasonryItem {
+  const title = `${pad2(i + 1)} · ${t.caption}`
+  if (t.kind === 'film') {
+    const f = t.film
+    return { id: f.src, img: f.poster, width: f.width, height: f.height, title, badge: `▶ ${book.filters.film}` }
+  }
+  const p = t.photo
+  const e = imageEntry(p.src)
+  return {
+    id: p.src,
+    img: photoUrl(p.src, 800, 'jpg'),
+    srcSet: e ? srcSet(e, 'webp') : undefined,
+    sizes: GRID_SIZES,
+    width: p.width ?? e?.width,
+    height: p.height ?? e?.height,
+    title,
+    alt: p.alt,
+  }
 }
 const colCount = () => (window.innerWidth <= 640 ? 2 : window.innerWidth <= 1100 ? 3 : 4)
+const gapSize = () => (window.innerWidth <= 640 ? 10 : 16)
+// only downloaded when the book opens (it is not part of the page's first load)
+const Masonry = lazy(() => import('../Masonry/Masonry'))
 const HASH = '#book'
 /** React sets the muted property but never the attribute, and Safari only autoplays with the attribute */
 const autoplay = (v: HTMLVideoElement | null) => {
@@ -61,13 +75,14 @@ export function Book() {
   const closing = useRef(false)
 
   const list = useMemo(() => TILES.filter((t) => matches(t, filter)), [filter])
-  const [nCols, setNCols] = useState(colCount)
+  const [grid, setGrid] = useState(() => ({ cols: colCount(), gap: gapSize() }))
   useEffect(() => {
-    const onResize = () => setNCols(colCount())
+    const onResize = () => setGrid((g) => (g.cols === colCount() && g.gap === gapSize() ? g : { cols: colCount(), gap: gapSize() }))
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
-  const cols = useMemo(() => columns(list, nCols), [list, nCols])
+  const items = useMemo(() => list.map(toItem), [list])
+  const indexOf = useMemo(() => new Map(list.map((t, i) => [tileId(t), i])), [list])
 
   /* ---------- open / close, kept in sync with the #book hash ---------- */
   const show = useCallback((push: boolean) => {
@@ -144,20 +159,10 @@ export function Book() {
     }
   }, [open, lock, unlock])
 
-  // tiles rise in on open and on every filter change
+  // back to the top on every filter change (the Masonry animates the tiles itself)
   useLayoutEffect(() => {
-    const el = root.current
-    if (!open || !el || prefersReducedMotion()) return
-    el.scrollTop = 0
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        `.${styles.tile}`,
-        { y: 60, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: { each: 0.04, from: 'start' }, delay: 0.15 },
-      )
-    }, el)
-    return () => ctx.revert()
-  }, [open, filter])
+    if (root.current) root.current.scrollTop = 0
+  }, [filter])
 
   const step = (d: number) => setView((v) => (v === null ? v : (v + d + list.length) % list.length))
 
@@ -229,27 +234,22 @@ export function Book() {
       </header>
 
       <div className={styles.grid}>
-        {cols.map((col, c) => (
-          <ul key={c} className={styles.col}>
-            {col.map(({ t, i }) => (
-              <li key={t.kind === 'photo' ? t.photo.src : t.film.src} className={styles.tile}>
-                <button type="button" className={styles.open} onClick={() => setView(i)} aria-label={`${t.caption} · ${i + 1} / ${list.length}`}>
-                  {t.kind === 'photo' ? (
-                    <Photo photo={t.photo} sizes={GRID_SIZES} />
-                  ) : (
-                    <>
-                      <img src={t.film.poster} alt="" width={t.film.width} height={t.film.height} loading="lazy" decoding="async" />
-                      <span className={styles.play} aria-hidden="true">▶ {book.filters.film}</span>
-                    </>
-                  )}
-                </button>
-                <p className={styles.cap}>
-                  <span className={styles.idx}>{pad2(i + 1)}</span> {t.caption}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ))}
+        <Suspense fallback={null}>
+          <Masonry
+            items={items}
+            columns={grid.cols}
+            gap={grid.gap}
+            radius={0}
+            animateFrom="bottom"
+            stagger={0.04}
+            blurToFocus
+            hoverEffect="zoom"
+            captions="always"
+            lightbox={false}
+            draggable={false}
+            onItemClick={(item) => setView(indexOf.get(String(item.id)) ?? 0)}
+          />
+        </Suspense>
       </div>
 
       {current && view !== null && (
