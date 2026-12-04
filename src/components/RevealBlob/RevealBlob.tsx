@@ -20,6 +20,7 @@ interface Props {
  */
 const DURATION = 2.5 // s for a full mask to fade
 const RADIUS = 0.28 // of the −1..1 screen height (aspect corrected); the pen used 0.375, smaller on request
+const RIM = 3 // orange rim, CSS px
 const MASK_SCALE = 0.5 // mask resolution vs the canvas (linear filtering hides it)
 const IDLE_AFTER = DURATION + 0.5 // s with no pointer on the hero before the loop sleeps
 
@@ -41,13 +42,21 @@ void main(){
 const COMPOSITE = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D mask, img; uniform float aspect, imgRatio;
+uniform sampler2D mask, img; uniform float aspect, imgRatio, rim; uniform vec2 px;
+const vec3 BLOOD = vec3(1., .302, .102);                               // --blood #FF4D1A
 void main(){
-  float k = smoothstep(.01, .02, texture(mask, vUv).r);              // the blob edge (pen: discard below .01)
+  float m = texture(mask, vUv).r;
+  float k = smoothstep(.01, .02, m);                                    // the blob edge (pen: discard below .01)
+  // slope of the field per canvas px, by central differences over 2 px (fwidth steps at the mask's texels)
+  float gx = texture(mask, vUv + vec2(px.x * 2., 0.)).r - texture(mask, vUv - vec2(px.x * 2., 0.)).r;
+  float gy = texture(mask, vUv + vec2(0., px.y * 2.)).r - texture(mask, vUv - vec2(0., px.y * 2.)).r;
+  float d = (m - .015) / max(length(vec2(gx, gy)) * .25, 1e-5);         // canvas px inside the edge
+  float edge = (1. - smoothstep(rim - 1., rim + .5, d))                 // orange rim, constant width
+             * (1. - smoothstep(.035, .06, m));                         // only near the contour (8-bit masks step)
   vec2 iuv = vec2((vUv.x - .5) * aspect / imgRatio + .5, 1. - vUv.y); // full height, centred, like the hero
   float inside = step(0., iuv.x) * step(iuv.x, 1.);
   float fade = smoothstep(0., .22, iuv.x) * (1. - smoothstep(.78, 1., iuv.x)); // the hero's side mask
-  vec3 c = texture(img, clamp(iuv, 0., 1.)).rgb;
+  vec3 c = mix(texture(img, clamp(iuv, 0., 1.)).rgb, BLOOD, edge);
   float a = k * inside * fade;
   o = vec4(c * a, a); // premultiplied
 }`
@@ -200,6 +209,8 @@ export function RevealBlob({ src, ratio, active }: Props) {
         gl.uniform1i(compProg.u('img'), 1)
         gl.uniform1f(compProg.u('aspect'), cv.width / cv.height)
         gl.uniform1f(compProg.u('imgRatio'), ratio)
+        gl.uniform2f(compProg.u('px'), 1 / cv.width, 1 / cv.height)
+        gl.uniform1f(compProg.u('rim'), RIM * (cv.width / Math.max(1, cv.clientWidth)))
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       }
       // sleep once the pointer has been away long enough for the mask to be empty
