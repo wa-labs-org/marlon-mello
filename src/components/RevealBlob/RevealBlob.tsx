@@ -19,7 +19,7 @@ interface Props {
  * Plain WebGL2 (no three.js): two ping-pong textures + one composite pass.
  */
 const DURATION = 2.5 // s for a full mask to fade
-const RADIUS = 0.375 // of the −1..1 screen height (aspect corrected), as in the pen
+const RADIUS = 0.28 // of the −1..1 screen height (aspect corrected); the pen used 0.375, smaller on request
 const MASK_SCALE = 0.5 // mask resolution vs the canvas (linear filtering hides it)
 const IDLE_AFTER = DURATION + 0.5 // s with no pointer on the hero before the loop sleeps
 
