@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
 import { KnockoutLogo } from '../../components/KnockoutLogo/KnockoutLogo'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
+import { Signature } from '../../components/Signature/Signature'
 import { photoUrl } from '../../lib/images'
 import styles from './Highlights.module.css'
 
@@ -43,6 +44,9 @@ export function Highlights() {
   const root = useRef<HTMLElement>(null)
   const { lenis } = useSmoothScroll()
   const lenisRef = useRef(lenis)
+  // the signature writes itself under the logo of the last panel
+  // (reduced motion: shown whole from the start, Signature skips the writing)
+  const [signOn, setSignOn] = useState(prefersReducedMotion)
   useEffect(() => {
     lenisRef.current = lenis
   }, [lenis])
@@ -154,6 +158,14 @@ export function Highlights() {
           scrollTrigger: { trigger: q(`.${styles.knock}`)[0], containerAnimation: move, start: 'left 70%', toggleActions: 'play none none reverse' },
         },
       )
+      // ENTRY · then the signature writes itself (rubs out if the reel goes back)
+      ScrollTrigger.create({
+        trigger: q(`.${styles.knock}`)[0],
+        containerAnimation: move,
+        start: 'left 35%',
+        onEnter: () => setSignOn(true),
+        onLeaveBack: () => setSignOn(false),
+      })
 
       // EXIT · section leaves (after the pin): the logo lifts away, the photo darkens, the ribbon drops out
       gsap.timeline({ scrollTrigger: { trigger: el, start: 'bottom 85%', end: 'bottom 15%', scrub: 0.5 } })
@@ -202,7 +214,10 @@ export function Highlights() {
           <div className={styles.knock}>
             <Photo photo={closing} sizes="100vw" className={styles.knockBg} decorative />
             <div className={styles.knockCenter}>
-              <KnockoutLogo src={photoUrl(closing.src, 933)} className={styles.knockLogo} />
+              <div className={styles.knockMark}>
+                <KnockoutLogo src={photoUrl(closing.src, 933)} className={styles.knockLogo} />
+                <Signature draw={signOn} className={styles.knockSig} />
+              </div>
             </div>
           </div>
         </div>

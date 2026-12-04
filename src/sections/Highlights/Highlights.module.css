@@ -123,11 +123,24 @@
   align-items: center;
   justify-content: center;
 }
+.knockMark {
+  position: relative;
+  margin-bottom: 8vh;
+}
+/* the signature, over the lower right of the logo (paper, one colour) */
+.knockSig {
+  position: absolute;
+  /* clear of the ribbon below: it sits on MELLO's lower right, not under the band */
+  right: -24%;
+  bottom: 0;
+  width: 50%;
+  z-index: 1;
+}
 .knockLogo {
+  display: block;
   width: min(56vw, 660px, 90vh);
   height: auto;
   aspect-ratio: 7028 / 6120;
-  margin-bottom: 8vh;
   overflow: visible;
 }
 
