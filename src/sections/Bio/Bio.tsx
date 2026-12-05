@@ -110,13 +110,16 @@ export function Bio() {
   const [footLogoOn, setFootLogoOn] = useState(prefersReducedMotion)
   const hasComposite = useFileExists(site.compositeHref)
 
-  // no scene stops: the whole Bio (opening, measures, contact, close) scrolls normally, as asked;
-  // with the Portal's free range before it, everything after the Timeline is plain scroll
+  // scene stops only on the measure stage (one measure per gesture, as asked); the opening
+  // before it and contact/close after it scroll normally (free ranges)
   useEffect(() => registerStops(() => {
     const el = root.current
-    if (!el) return { stops: [] }
-    const top = pageTop(el)
-    return { stops: [], free: [[top, top + el.offsetHeight]] }
+    const meas = el?.querySelector<HTMLElement>(`.${styles.measures}`)
+    if (!el || !meas) return { stops: [] }
+    const top = pageTop(el), mTop = pageTop(meas), run = meas.offsetHeight - innerHeight
+    const stops: number[] = []
+    for (let i = 0; i < COUNT; i++) stops.push(mTop + (i === 0 ? 0 : ((i + 0.5) / COUNT) * run))
+    return { stops, passages: [[mTop, mTop + run]], free: [[top, mTop], [mTop + run, top + el.offsetHeight]] }
   }), [])
 
   useLayoutEffect(() => {
