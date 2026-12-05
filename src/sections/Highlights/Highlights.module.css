@@ -219,13 +219,6 @@
   color: var(--paper);
 }
 /* brand minimums: logo ≥ 120px wide (4:1 → 30px tall), crown ≥ 28px wide */
-.wm {
-  display: inline-block;
-  height: max(.86em, 30px);
-  width: auto;
-  max-width: none;
-  vertical-align: -.04em;
-}
 .cr {
   display: inline-block;
   height: max(.62em, 20px);

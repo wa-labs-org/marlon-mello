@@ -21,12 +21,10 @@ const SIZES = {
   c: '(max-width: 760px) max(63vw, 47vh), max(27vw, 47vh)',
 } as const
 
-/** One ribbon line: line wordmark, then the words with a crown before each. */
+/** One ribbon line: the words, a crown after each (the loop stays seamless). */
 function RibbonLine() {
   return (
     <>
-      <img className={styles.wm} src="/brand/wordmark-line-light.svg" alt="" width={12971} height={3240} loading="lazy" />{' '}
-      <img className={styles.cr} src="/brand/crown-light.svg" alt="" width={1040} height={740} loading="lazy" />{' '}
       {ribbon.map((w) => (
         <Fragment key={w}>
           {w} <img className={styles.cr} src="/brand/crown-light.svg" alt="" width={1040} height={740} loading="lazy" />{' '}

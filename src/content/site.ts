@@ -138,7 +138,7 @@ export interface Site {
     viewFull: string
     /** Last panel: darkened background + photo inside the stacked logo */
     closing: Photo
-    /** Ribbon after the line wordmark, crowns in between */
+    /** Ribbon words, crowns in between */
     ribbon: string[]
   }
   timeline: {
