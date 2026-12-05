@@ -231,7 +231,10 @@ export function Highlights() {
 
           {frames.map((f, i) => (
             <figure key={f.photo.src} className={`${styles.frame} ${SIZE[f.size]} ${f.bw ? styles.bw : ''}`}>
-              <Photo photo={f.photo} sizes={SIZES[f.size]} />
+              {/* hover zoom lives on this wrapper: the img's transform belongs to the scroll scene */}
+              <span className={styles.zoom}>
+                <Photo photo={f.photo} sizes={SIZES[f.size]} />
+              </span>
               <span className={styles.num} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <figcaption className={styles.cap}>
                 {f.caption}
