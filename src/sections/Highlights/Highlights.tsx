@@ -9,6 +9,7 @@ import { Signature } from '../../components/Signature/Signature'
 import { PhotoViewer } from '../../components/PhotoViewer/PhotoViewer'
 import { photoUrl } from '../../lib/images'
 import styles from './Highlights.module.css'
+import btn from '../../styles/buttons.module.css'
 
 const { kicker, title, intro, frames, closing, ribbon, viewFull } = site.highlights
 const TITLE_ROWS: PressureRow[] = [{ text: title[0] }, { text: title[1], outline: true }]
@@ -227,7 +228,7 @@ export function Highlights() {
             <span className={styles.kicker}>{kicker}</span>
             <PressureTitle rows={TITLE_ROWS} label={title[0]} rise />
             <p className={styles.sub}>{intro}</p>
-            <a className={styles.bookLink} href="#book">
+            <a className={`${styles.bookLink} ${btn.wipe}`} href="#book">
               {site.book.open} <i aria-hidden="true">↗</i>
             </a>
           </div>
