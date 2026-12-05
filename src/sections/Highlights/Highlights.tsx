@@ -100,16 +100,15 @@ export function Highlights() {
     const frames = q(`.${styles.frame}`)
     const pairs = Array.from({ length: Math.ceil(frames.length / 2) }, (_, i) => frameStep(frames.slice(i * 2, i * 2 + 2)))
 
+    const pin = q(`.${styles.pin}`)[0]
+    const track = q(`.${styles.reel}`)[0]
+    const dist = () => track.scrollWidth - innerWidth
+    // the reel moves slower than the scroll (the reference ran 1:1, too fast on request)
+    const PACE = 1.6
+    // after the reel ends, the last panel holds still for this much scroll (logo + signature are read here)
+    const HOLD = () => innerHeight * 0.7
+
     const reel = () => {
-      const pin = q(`.${styles.pin}`)[0]
-      const track = q(`.${styles.reel}`)[0]
-      const dist = () => track.scrollWidth - innerWidth
-      // the reel moves slower than the scroll (the reference ran 1:1, too fast on request)
-      const PACE = 1.6
-
-      // after the reel ends, the last panel holds still for this much scroll (logo + signature are read here)
-      const HOLD = () => innerHeight * 0.7
-
       // the pin lasts the reel + the hold; the reel itself moves only during the first part
       ScrollTrigger.create({
         trigger: pin,
@@ -166,19 +165,22 @@ export function Highlights() {
       )
     }
     const logoAndExit = () => {
-      // ENTRY · the logo cut from the photo rises letter by letter through its blades (reverses if the reel goes back)
+      // ENTRY · the logo cut from the photo rises letter by letter through its blades, once the panel is
+      // almost all in (left edge at 12% of the screen, the logo whole in view); reverses if the reel goes back
       ScrollTrigger.create({
         trigger: q(`.${styles.knock}`)[0],
         containerAnimation: move,
-        start: 'left 75%',
+        start: 'left 12%',
         onEnter: () => setKnockOn(true),
         onLeaveBack: () => setKnockOn(false),
       })
-      // ENTRY · then the signature writes itself (rubs out if the reel goes back)
+      // ENTRY · then the signature writes itself, only once the reel has stopped: 15% into the hold
+      // (a plain trigger on the section, which shares the pin's top: the pinned element itself never
+      // moves, and the reel's containerAnimation ends where the hold begins)
       ScrollTrigger.create({
-        trigger: q(`.${styles.knock}`)[0],
-        containerAnimation: move,
-        start: 'left 60%',
+        trigger: el,
+        start: () => `top top-=${Math.round(dist() * PACE + HOLD() * 0.15)}`,
+        invalidateOnRefresh: true,
         onEnter: () => setSignOn(true),
         onLeaveBack: () => setSignOn(false),
       })
