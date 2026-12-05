@@ -22,6 +22,13 @@ export function registerStops(fn: StopsFn) {
 /** Element's top in page coordinates */
 export const pageTop = (el: Element) => el.getBoundingClientRect().top + window.scrollY
 
+/** Element's top in page coordinates from layout (offsetTop chain): ignores transforms, for animated rows */
+export function layoutTop(el: HTMLElement) {
+  let y = 0
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop
+  return y
+}
+
 export function collectStops(limit: number): number[] {
   const vh = window.innerHeight
   const raw: number[] = [0, limit]
@@ -34,9 +41,19 @@ export function collectStops(limit: number): number[] {
   const sorted = raw
     .map((y) => Math.round(Math.min(Math.max(y, 0), limit)))
     .sort((a, b) => a - b)
-    .filter((y, i, a) => i === 0 || y - a[i - 1] > vh * 0.2) // near-duplicates collapse
+    .filter((y, i, a) => i === 0 || y - a[i - 1] > 40) // near-duplicates collapse (stops can be close: Timeline rows)
+  // passages that touch merge, so two scenes back to back read as one stretch
+  const merged: [number, number][] = []
+  passages
+    .slice()
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([p, q]) => {
+      const last = merged[merged.length - 1]
+      if (last && p <= last[1] + 4) last[1] = Math.max(last[1], q)
+      else merged.push([p, q])
+    })
   // fill long free gaps (not inside a passage) so every screen of content gets a stop
-  const inPassage = (a: number, b: number) => passages.some(([p, q]) => a >= p - 2 && b <= q + 2)
+  const inPassage = (a: number, b: number) => merged.some(([p, q]) => a >= p - 4 && b <= q + 4)
   const out: number[] = []
   sorted.forEach((y, i) => {
     out.push(y)

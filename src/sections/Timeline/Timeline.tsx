@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { pageTop, registerStops } from '../../lib/scrollStops'
+import { layoutTop, pageTop, registerStops } from '../../lib/scrollStops'
 import { deferredContext, gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
 import { site, timelineEntries } from '../../content/site'
@@ -20,12 +20,15 @@ export function Timeline() {
   const [cur, setCur] = useState(0)
   const entry = ENTRIES[cur]
 
-  // scene stops: the section's top, then its end (rows all read)
+  // scene stops: one per part, each landing with its row on the 55% line (where it becomes the active one);
+  // the whole section is one passage, so no extra stops between the parts
   useEffect(() => registerStops(() => {
     const el = root.current
     if (!el) return { stops: [] }
-    const top = pageTop(el), h = el.offsetHeight
-    return { stops: h > innerHeight * 1.1 ? [top, top + h - innerHeight] : [top] }
+    const top = pageTop(el), vh = innerHeight
+    const rows = [...el.querySelectorAll<HTMLElement>(`.${styles.ev}`)]
+    const stops = rows.map((r) => Math.max(top, layoutTop(r) + r.offsetHeight / 2 - vh * 0.55))
+    return { stops: stops.length ? stops : [top], passages: [[top, top + el.offsetHeight - vh]] }
   }), [])
 
   useLayoutEffect(() => {
