@@ -8,10 +8,14 @@ const LINE = 16 // px per line when the wheel reports lines (Firefox)
 /** a wheel pause this long ends a gesture (trackpad inertia keeps firing events after the fingers lift) */
 const QUIET = 140
 const THRESHOLD = 24 // px of wheel before a gesture counts
+/** a mouse-wheel notch: always a new intent, even with no pause (people keep rolling) */
+const NOTCH = 50
 
 /**
  * One gesture, one scene: wheel, PageUp/PageDown, Space and the arrow keys glide to the next stop
  * (src/lib/scrollStops.ts) instead of scrolling freely; the scroll scenes play during the glide.
+ * Keeping the wheel rolling keeps stepping (each notch after a glide is a new intent); a trackpad
+ * flick's inertia tail is one gesture.
  * Desktop wheels and keyboards only (touch scrolls natively). Off whenever Lenis is stopped
  * (preloader, Book, photo viewer) and with reduced motion (no Lenis).
  */
@@ -23,22 +27,24 @@ export function SceneStepper() {
     let gliding = false
     let lastWheel = 0
     let acc = 0
-    let armed = true // false until the previous gesture's wheel events have stopped
+    let armed = true // false until a new intent is seen after the last glide
+    let recent: number[] = [] // last |deltas| of the current stream
+    let guard = 0
+    const done = () => { gliding = false; clearTimeout(guard) }
 
     const go = (dir: 1 | -1) => {
       const y = lenis.targetScroll
       const stops = collectStops(lenis.limit)
       const next = dir > 0 ? stops.find((s) => s > y + 4) : [...stops].reverse().find((s) => s < y - 4)
-      if (next === undefined) return
+      if (next === undefined || lenis.isStopped || lenis.isLocked) return
       const screens = Math.abs(next - y) / window.innerHeight
+      const duration = Math.min(Math.max(0.7 + screens * 0.22, 0.9), 1.9)
       gliding = true
       armed = false
-      lenis.scrollTo(next, {
-        duration: Math.min(Math.max(0.7 + screens * 0.22, 0.9), 1.9),
-        easing: inOut,
-        lock: true,
-        onComplete: () => { gliding = false },
-      })
+      // Lenis drops a glide without onComplete if something resets it (stop/start, middle click): never stay stuck
+      clearTimeout(guard)
+      guard = window.setTimeout(done, duration * 1000 + 400)
+      lenis.scrollTo(next, { duration, easing: inOut, lock: true, onComplete: done })
     }
 
     const blocked = (t: EventTarget | null) =>
@@ -54,8 +60,17 @@ export function SceneStepper() {
       const now = performance.now()
       const gap = now - lastWheel
       lastWheel = now
-      if (gap > QUIET) { armed = true; acc = 0 }
-      if (gliding || !armed) return
+      const mag = Math.abs(dy)
+      if (gap > QUIET) { recent = []; acc = 0 }
+      // a new intent: after a pause, a wheel notch, or a stream that speeds up again
+      // (an inertia tail only decays, so it never re-arms)
+      const peak = Math.max(0, ...recent.slice(-3))
+      const intent = gap > QUIET || mag >= NOTCH || (mag > 12 && mag > peak * 1.5)
+      recent.push(mag)
+      if (recent.length > 6) recent.shift()
+      if (gliding) return
+      if (intent) armed = true
+      if (!armed) return
       acc += dy
       if (Math.abs(acc) < THRESHOLD) return
       go(acc > 0 ? 1 : -1)
@@ -81,6 +96,7 @@ export function SceneStepper() {
     window.addEventListener('wheel', onWheel, { capture: true, passive: false })
     window.addEventListener('keydown', onKey)
     return () => {
+      clearTimeout(guard)
       window.removeEventListener('wheel', onWheel, { capture: true })
       window.removeEventListener('keydown', onKey)
     }
