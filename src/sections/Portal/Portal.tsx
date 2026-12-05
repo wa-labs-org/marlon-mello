@@ -63,12 +63,13 @@ export function Portal() {
   const shards = useRef<(HTMLSpanElement | null)[]>([])
   const outline = useRef<SVGSVGElement>(null)
 
-  // scene stop: the whole passage in one gesture, landing where the words are drawn
+  // no scene stops: the Portal scrolls normally (asked for), from the moment it starts to show until Bio
+  // reaches the top; the stepper takes over again on either side
   useEffect(() => registerStops(() => {
     const el = root.current
     if (!el) return { stops: [] }
-    const top = pageTop(el), end = top + el.offsetHeight - innerHeight
-    return { stops: [end], passages: [[top - innerHeight, end]] }
+    const top = pageTop(el)
+    return { stops: [], free: [[top - innerHeight, top + el.offsetHeight]] }
   }), [])
 
   // the outline fills the stage: viewBox = its pixel size, font fitted to the widest word and to the height

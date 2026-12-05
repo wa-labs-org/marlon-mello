@@ -3,12 +3,14 @@
  * Each section registers a function that measures its stops from the DOM at call time, so pins,
  * resizes and lazy sections are always current. Page coordinates (window scroll, as Lenis uses).
  *
- * passages: ranges travelled in one gesture (a pinned reel, the Portal). Anywhere else, a gap longer
+ * passages: ranges travelled in one gesture (a pinned reel). Anywhere else, a gap longer
  * than a screen gets extra stops, so no content is ever skipped.
+ * free: ranges where the stepper steps aside and the page scrolls normally (the Portal).
  */
 export interface StopSet {
   stops: number[]
   passages?: [number, number][]
+  free?: [number, number][]
 }
 type StopsFn = () => StopSet
 
@@ -29,14 +31,17 @@ export function layoutTop(el: HTMLElement) {
   return y
 }
 
-export function collectStops(limit: number): number[] {
+export function collectStops(limit: number): { stops: number[]; free: [number, number][] } {
   const vh = window.innerHeight
   const raw: number[] = [0, limit]
   const passages: [number, number][] = []
+  const free: [number, number][] = []
   registry.forEach((fn) => {
     const s = fn()
     raw.push(...s.stops)
     if (s.passages) passages.push(...s.passages)
+    // a free range is never filled with stops either
+    if (s.free) { free.push(...s.free); passages.push(...s.free) }
   })
   const sorted = raw
     .map((y) => Math.round(Math.min(Math.max(y, 0), limit)))
@@ -62,5 +67,5 @@ export function collectStops(limit: number): number[] {
     const n = Math.ceil((next - y) / (vh * 0.85))
     for (let k = 1; k < n; k++) out.push(Math.round(y + ((next - y) * k) / n))
   })
-  return out
+  return { stops: out.filter((y) => !free.some(([a, b]) => y > a + 4 && y < b - 4)), free }
 }

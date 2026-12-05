@@ -32,10 +32,30 @@ export function SceneStepper() {
     let guard = 0
     const done = () => { gliding = false; clearTimeout(guard) }
 
+    // stops measured at most every 250 ms (wheel events come at 60 Hz)
+    let cache = { at: -1e9, stops: [] as number[], free: [] as [number, number][] }
+    const read = () => {
+      const now = performance.now()
+      if (now - cache.at > 250) cache = { at: now, ...collectStops(lenis.limit) }
+      return cache
+    }
+    const nextStop = (dir: 1 | -1, y: number) => {
+      const { stops } = read()
+      return dir > 0 ? stops.find((s) => s > y + 4) : [...stops].reverse().find((s) => s < y - 4)
+    }
+    /** normal scroll here: inside a free range, or the next stop lies across one (never glide over it) */
+    const isFree = (dir: 1 | -1) => {
+      const y = lenis.targetScroll
+      const { free } = read()
+      if (free.some(([a, b]) => y > a + 2 && y < b - 2)) return true
+      const next = nextStop(dir, y) ?? (dir > 0 ? lenis.limit : 0)
+      const [lo, hi] = dir > 0 ? [y, next] : [next, y]
+      return free.some(([a, b]) => a < hi - 2 && b > lo + 2)
+    }
+
     const go = (dir: 1 | -1) => {
       const y = lenis.targetScroll
-      const stops = collectStops(lenis.limit)
-      const next = dir > 0 ? stops.find((s) => s > y + 4) : [...stops].reverse().find((s) => s < y - 4)
+      const next = nextStop(dir, y)
       if (next === undefined || lenis.isStopped || lenis.isLocked) return
       const screens = Math.abs(next - y) / window.innerHeight
       const duration = Math.min(Math.max(0.7 + screens * 0.22, 0.9), 1.9)
@@ -54,6 +74,7 @@ export function SceneStepper() {
       if (e.ctrlKey || blocked(e.target)) return // pinch zoom, overlays: leave alone
       const dy = e.deltaMode === 1 ? e.deltaY * LINE : e.deltaY
       if (Math.abs(e.deltaX) > Math.abs(dy)) return // sideways trackpad swipe
+      if (!gliding && dy !== 0 && isFree(dy > 0 ? 1 : -1)) { acc = 0; return } // Lenis scrolls it normally
       // ours: Lenis (listening on window, bubble phase) never sees it
       e.preventDefault()
       e.stopPropagation()
@@ -88,7 +109,7 @@ export function SceneStepper() {
         if (t && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return // Space activates the control
         dir = e.shiftKey ? -1 : 1
       }
-      if (!dir) return
+      if (!dir || (!gliding && isFree(dir))) return // native keys in a free range
       e.preventDefault()
       if (!gliding) go(dir)
     }
