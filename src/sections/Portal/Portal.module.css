@@ -115,7 +115,7 @@
   width: 1em;
   height: auto;
 }
-.shard .logo { width: max(120px, 1.5em); } /* brand minimum: 120px */
+.shard .signature { width: max(160px, 2.2em); } /* thin strokes: larger than a crown to stay legible */
 .deep { font-size: 9vmin; opacity: .10; }
 .mid { font-size: 16vmin; opacity: .14; }
 .near { font-size: 26vmin; opacity: .2; }

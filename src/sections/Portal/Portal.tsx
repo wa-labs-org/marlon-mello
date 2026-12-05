@@ -26,24 +26,24 @@ const toInk = gsap.utils.interpolate('#EFE9E1', '#0E0E0E') // --paper → --ink
 type Depth = 'deep' | 'mid' | 'near'
 /** How far each depth rises over the scene (vh) */
 const RISE: Record<Depth, number> = { deep: 85, mid: 130, near: 190 }
-/* fragments: the brand's crowns and the stacked logo, rising at three depths (the reference had M and &).
-   The logo only at mid/near depth: it never goes under the brand's 120px minimum (CSS). */
-type Glyph = 'crown' | 'logo'
+/* fragments: the brand's crowns and Marlon's signature, rising at three depths (the reference had M and &).
+   The signature only at mid/near depth, so its thin strokes stay legible. */
+type Glyph = 'crown' | 'signature'
 const SHARDS: { depth: Depth; left: string; top: string; glyph: Glyph }[] = [
   { depth: 'deep', left: '12%', top: '70%', glyph: 'crown' },
   { depth: 'mid', left: '64%', top: '85%', glyph: 'crown' },
   { depth: 'deep', left: '52%', top: '92%', glyph: 'crown' },
-  { depth: 'near', left: '26%', top: '110%', glyph: 'logo' },
+  { depth: 'near', left: '26%', top: '110%', glyph: 'signature' },
   { depth: 'deep', left: '80%', top: '120%', glyph: 'crown' },
   { depth: 'mid', left: '8%', top: '135%', glyph: 'crown' },
-  { depth: 'mid', left: '46%', top: '142%', glyph: 'logo' },
+  { depth: 'mid', left: '46%', top: '142%', glyph: 'signature' },
   { depth: 'deep', left: '40%', top: '160%', glyph: 'crown' },
   { depth: 'near', left: '4%', top: '205%', glyph: 'crown' },
 ]
 
 function ShardGlyph({ glyph }: { glyph: Glyph }) {
-  return glyph === 'logo'
-    ? <img className={styles.logo} src="/brand/wordmark-light.svg" alt="" width={1757} height={1530} loading="lazy" />
+  return glyph === 'signature'
+    ? <img className={styles.signature} src="/brand/signature-light.svg" alt="" width={1842} height={1216} loading="lazy" />
     : <img src="/brand/crown-light.svg" alt="" width={1040} height={740} loading="lazy" />
 }
 

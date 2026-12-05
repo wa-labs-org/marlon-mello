@@ -107,7 +107,7 @@ Montadas em `src/App.tsx`, dentro de `SmoothScrollProvider` → `StageProvider`:
 - O nome "Marlon Mello" **NUNCA é digitado em fonte**. Use sempre o SVG: escrita desmanchada com o M de lâmina, empilhada (`wordmark-light.svg`) ou em linha (`wordmark-line-light.svg`). Na Home, as metades `marlon-light.svg` e `mello-light.svg`. Em legendas pequenas, use "Model · São Paulo" sem o nome. (O `<title>` e as meta tags do HTML podem ter o nome em texto; são para SEO, não aparecem como tipografia.)
 - Ícone principal: coroa neo-tribal (`crown-light/ink/blood/outline.svg`).
 - Uma cor por logo ou assinatura (papel, preto ou laranja). Nunca duas cores no mesmo logo.
-- A assinatura dele (`signature-light.svg`) só aparece em dois lugares: no fechamento da página e, a pedido, escrevendo-se sobre o logo do último painel do Highlights (`src/components/Signature`, traço a traço).
+- A assinatura dele (`signature-light.svg`) só aparece em três lugares: no fechamento da página; a pedido, escrevendo-se sobre o logo do último painel do Highlights (`src/components/Signature`, traço a traço); e, a pedido, nos fragmentos que sobem no Portal (no lugar dos logos empilhados).
 - Não esticar, girar, contornar nem recolorir em gradiente.
 - Do pacote de marca: logo mínimo 120px de largura; coroa mínima 28px; respiro ao redor do logo = altura do M.
 
