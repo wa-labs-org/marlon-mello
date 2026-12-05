@@ -1,0 +1,2 @@
+/* Over the page (the Book is 50), under the cursor (99). Layout and look come from Book.module.css .viewer */
+.layer.layer { z-index: 60; }

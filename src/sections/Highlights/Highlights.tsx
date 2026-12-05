@@ -6,10 +6,11 @@ import { BladeLogo } from '../../components/BladeLogo/BladeLogo'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
 import { Signature } from '../../components/Signature/Signature'
+import { PhotoViewer } from '../../components/PhotoViewer/PhotoViewer'
 import { photoUrl } from '../../lib/images'
 import styles from './Highlights.module.css'
 
-const { kicker, title, intro, frames, closing, ribbon } = site.highlights
+const { kicker, title, intro, frames, closing, ribbon, viewFull } = site.highlights
 const TITLE_ROWS: PressureRow[] = [{ text: title[0] }, { text: title[1], outline: true }]
 const SIZE = { a: styles.wA, b: styles.wB, c: styles.wC } as const
 /* frame width × 1.12, or the 62vh × 1.12 height × 2:3 cover, whichever is wider */
@@ -44,6 +45,8 @@ export function Highlights() {
   const root = useRef<HTMLElement>(null)
   const { lenis } = useSmoothScroll()
   const lenisRef = useRef(lenis)
+  // frame opened at full size (null = closed)
+  const [viewing, setViewing] = useState<number | null>(null)
   // the signature writes itself under the logo of the last panel
   // (reduced motion: shown whole from the start, Signature skips the writing)
   const [signOn, setSignOn] = useState(prefersReducedMotion)
@@ -231,6 +234,13 @@ export function Highlights() {
 
           {frames.map((f, i) => (
             <figure key={f.photo.src} className={`${styles.frame} ${SIZE[f.size]} ${f.bw ? styles.bw : ''}`}>
+              {/* click: the photo at full size (whole frame is the target) */}
+              <button
+                type="button"
+                className={styles.open}
+                onClick={() => setViewing(i)}
+                aria-label={`${viewFull}: ${f.caption}`}
+              />
               {/* hover zoom lives on this wrapper: the img's transform belongs to the scroll scene */}
               <span className={styles.zoom}>
                 <Photo photo={f.photo} sizes={SIZES[f.size]} />
@@ -267,6 +277,7 @@ export function Highlights() {
           </div>
         </div>
       </div>
+      <PhotoViewer items={frames} index={viewing} onIndex={setViewing} />
     </section>
   )
 }

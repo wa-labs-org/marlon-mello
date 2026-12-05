@@ -134,6 +134,8 @@ export interface Site {
     title: [string, string]
     intro: string
     frames: HighlightFrame[]
+    /** Label of the click-to-open on each frame (screen readers) */
+    viewFull: string
     /** Last panel: darkened background + photo inside the stacked logo */
     closing: Photo
     /** Ribbon after the line wordmark, crowns in between */
@@ -438,6 +440,7 @@ export const site: Site = {
       { photo: photos.sweater, caption: 'Classic · V-neck and shirt', size: 'a' }, // REVIEW: caption
       { photo: photos.work06, caption: 'Backstage · spiked hair', size: 'c' }, // REVIEW: caption
     ],
+    viewFull: 'View full size', // REVIEW
     closing: photos.interlude,
     ribbon: ['Model', 'São Paulo', 'Runway', 'Editorial'],
   },

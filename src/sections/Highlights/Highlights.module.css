@@ -69,7 +69,7 @@
 /* frames */
 .frame {
   position: relative;
-  height: 62vh;
+  height: calc(62vh + var(--grow, 0vh));
   flex: none;
   overflow: hidden;
   background: #1a1716;
@@ -87,7 +87,9 @@
   will-change: transform;
 }
 .bw img { filter: grayscale(1) contrast(1.06); }
-/* hover: the photo leans in (desktop with a mouse; never with reduced motion) */
+/* hover: the photo leans in and the frame grows upward (desktop with a mouse; never with reduced motion).
+   Height + negative margin-top, not transform: the frame's transform belongs to the scroll scene.
+   The reel centres the margin box, so the bottom edge stays put and only the top rises. */
 .zoom {
   display: block;
   width: 100%;
@@ -95,8 +97,19 @@
   transition: transform .9s var(--ease);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .frame { transition: height .7s var(--ease), margin-top .7s var(--ease); }
+  .frame:hover { --grow: 5vh; margin-top: calc(-1 * var(--grow)); }
   .frame:hover .zoom { transform: scale(1.08); }
 }
+/* the whole frame opens the photo at full size */
+.open {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  cursor: zoom-in;
+}
+.open:focus-visible { outline: 1px solid var(--blood); outline-offset: -4px; }
 .frame::after {
   content: "";
   position: absolute;
