@@ -391,11 +391,11 @@ export function Bio() {
           <span className={styles.note}>{bio.contact.note}</span>
         </div>
         <dl className={styles.led}>
-          {LEDGER.map(([k, v, alt]) => (
+          {LEDGER.map(([k, v, alt], i) => (
             <div key={k} className={styles.ledRow}>
               <dt className={styles.ledK}>{k}</dt>
               <dd className={styles.ledV}>
-                <CountUp value={v} />
+                <CountUp value={v} delay={(i % 4) * 0.08} />
                 {alt && <small className={styles.ledAlt}>{alt}</small>}
               </dd>
             </div>
