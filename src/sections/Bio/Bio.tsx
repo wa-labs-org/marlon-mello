@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { deferredContext, gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
+import { pageTop, registerStops } from '../../lib/scrollStops'
 import { hoverAnimFor, playHoverAnim } from '../../lib/hoverAnims'
 import { site } from '../../content/site'
 import { Photo } from '../../components/Photo/Photo'
@@ -108,6 +109,21 @@ export function Bio() {
   const [openLogoOn, setOpenLogoOn] = useState(prefersReducedMotion)
   const [footLogoOn, setFootLogoOn] = useState(prefersReducedMotion)
   const hasComposite = useFileExists(site.compositeHref)
+
+  // scene stops: the opening and its end, one per measure (the rail's slices), then contact.
+  // The measure stage is one passage (its stops are the measures); free gaps get filled elsewhere.
+  useEffect(() => registerStops(() => {
+    const el = root.current
+    const open = el?.querySelector<HTMLElement>(`.${styles.open}`)
+    const meas = el?.querySelector<HTMLElement>(`.${styles.measures}`)
+    const contact = el?.querySelector<HTMLElement>(`.${styles.contact}`)
+    if (!el || !open || !meas || !contact) return { stops: [] }
+    const vh = innerHeight
+    const oTop = pageTop(open), mTop = pageTop(meas), run = meas.offsetHeight - vh
+    const stops = [oTop, oTop + open.offsetHeight - vh, pageTop(contact)]
+    for (let i = 0; i < COUNT; i++) stops.push(mTop + (i === 0 ? 0 : ((i + 0.5) / COUNT) * run))
+    return { stops, passages: [[mTop, mTop + run]] }
+  }), [])
 
   useLayoutEffect(() => {
     const el = root.current

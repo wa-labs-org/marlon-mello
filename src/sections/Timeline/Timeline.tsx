@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { pageTop, registerStops } from '../../lib/scrollStops'
 import { deferredContext, gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
 import { site, timelineEntries } from '../../content/site'
@@ -18,6 +19,14 @@ export function Timeline() {
   const root = useRef<HTMLElement>(null)
   const [cur, setCur] = useState(0)
   const entry = ENTRIES[cur]
+
+  // scene stops: the section's top, then its end (rows all read)
+  useEffect(() => registerStops(() => {
+    const el = root.current
+    if (!el) return { stops: [] }
+    const top = pageTop(el), h = el.offsetHeight
+    return { stops: h > innerHeight * 1.1 ? [top, top + h - innerHeight] : [top] }
+  }), [])
 
   useLayoutEffect(() => {
     const el = root.current

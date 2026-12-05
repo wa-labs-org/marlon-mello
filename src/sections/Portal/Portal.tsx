@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { pageTop, registerStops } from '../../lib/scrollStops'
 import { deferredContext, gsap, prefersReducedMotion, textDashScale } from '../../lib/motion'
 import { site } from '../../content/site'
 import crownSvg from '../../../public/brand/crown-ink.svg?raw'
@@ -61,6 +62,14 @@ export function Portal() {
   const lineEl = useRef<HTMLParagraphElement>(null)
   const shards = useRef<(HTMLSpanElement | null)[]>([])
   const outline = useRef<SVGSVGElement>(null)
+
+  // scene stop: the whole passage in one gesture, landing where the words are drawn
+  useEffect(() => registerStops(() => {
+    const el = root.current
+    if (!el) return { stops: [] }
+    const top = pageTop(el), end = top + el.offsetHeight - innerHeight
+    return { stops: [end], passages: [[top - innerHeight, end]] }
+  }), [])
 
   // the outline fills the stage: viewBox = its pixel size, font fitted to the widest word and to the height
   useLayoutEffect(() => {

@@ -6,6 +6,7 @@ import { Cursor } from './components/Cursor/Cursor'
 import { DiagonalLine } from './components/DiagonalLine/DiagonalLine'
 import { Legal } from './components/Legal/Legal'
 import { Book } from './components/Book/Book'
+import { SceneStepper } from './components/SceneStepper/SceneStepper'
 import { Home } from './sections/Home/Home'
 import styles from './App.module.css'
 
@@ -18,6 +19,7 @@ export default function App() {
       <StageProvider>
         <Cursor />
         <Preloader />
+        <SceneStepper />
         <DiagonalLine />
         <main className={styles.stage}>
           <Home />

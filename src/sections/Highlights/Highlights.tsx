@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { pageTop, registerStops } from '../../lib/scrollStops'
 import { deferredContext, gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/motion'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 import { PressureTitle, type PressureRow } from '../../components/PressureTitle/PressureTitle'
@@ -20,6 +21,11 @@ const SIZES = {
   b: '(max-width: 760px) max(72vw, 47vh), max(34vw, 47vh)',
   c: '(max-width: 760px) max(63vw, 47vh), max(27vw, 47vh)',
 } as const
+
+/** the reel moves slower than the scroll (the reference ran 1:1, too fast on request) */
+const PACE = 1.6
+/** after the reel ends, the last panel holds still for this much scroll, in screens (logo + signature are read here) */
+const HOLD_SCREENS = 0.7
 
 /** One ribbon line: the words, a crown after each (the loop stays seamless). */
 function RibbonLine() {
@@ -44,6 +50,22 @@ export function Highlights() {
   const root = useRef<HTMLElement>(null)
   const { lenis } = useSmoothScroll()
   const lenisRef = useRef(lenis)
+  // scene stops (one wheel gesture each): the reel a screen of photos at a time, then the closing panel
+  // once the signature has started; the whole pin is one passage (no extra stops inside it)
+  useEffect(() => registerStops(() => {
+    const el = root.current
+    const track = el?.querySelector(`.${styles.reel}`)
+    if (!el || !track) return { stops: [] }
+    const top = pageTop(el)
+    const dist = track.scrollWidth - innerWidth
+    const run = dist * PACE
+    const hold = innerHeight * HOLD_SCREENS
+    const n = Math.max(1, Math.round(dist / (innerWidth * 0.9)))
+    const stops = Array.from({ length: n }, (_, k) => top + (run * k) / n)
+    stops.push(top + run + hold * 0.35)
+    // to the section's end: its exit (logo lifts, ribbon drops) plays on the way to the Timeline
+    return { stops, passages: [[top, top + el.offsetHeight]] }
+  }), [])
   // frame opened at full size (null = closed)
   const [viewing, setViewing] = useState<number | null>(null)
   // the signature writes itself under the logo of the last panel
@@ -103,10 +125,7 @@ export function Highlights() {
     const pin = q(`.${styles.pin}`)[0]
     const track = q(`.${styles.reel}`)[0]
     const dist = () => track.scrollWidth - innerWidth
-    // the reel moves slower than the scroll (the reference ran 1:1, too fast on request)
-    const PACE = 1.6
-    // after the reel ends, the last panel holds still for this much scroll (logo + signature are read here)
-    const HOLD = () => innerHeight * 0.7
+    const HOLD = () => innerHeight * HOLD_SCREENS
 
     const reel = () => {
       // the pin lasts the reel + the hold; the reel itself moves only during the first part
